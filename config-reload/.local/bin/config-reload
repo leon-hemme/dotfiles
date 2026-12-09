@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# config-reload: reload the running apps after a config change
+set -uo pipefail
+
+usage() {
+    cat <<'USAGE'
+Usage: config-reload
+Reload Hyprland, waybar, swaync, hypridle, tmux and bat's theme cache after a config
+change. Apps that aren't running are skipped, not started.
+Exit status: 0 nothing failed, 1 an app failed, 2 wrong usage.
+USAGE
+}
+
+if (($# > 1)); then
+    usage >&2
+    exit 2
+fi
+case ${1:-} in
+    "") ;;
+    -h | --help)
+        usage
+        exit 0
+        ;;
+    *)
+        usage >&2
+        exit 2
+        ;;
+esac
+
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+failed=0
+
+line() {
+    printf '%s %-10s  %s\n' "$1" "$2" "$3"
+}
+
+skip() {
+    line ○ "$1" "skipped: $2"
+}
+
+step() {
+    local name=$1 done_word=$2 out status clean reason
+    shift 2
+    out=$("$@" 2>&1)
+    status=$?
+    if ((status == 0)); then
+        line ✓ "$name" "$done_word"
+        return
+    fi
+    clean=$(printf '%s\n' "$out" | sed $'s/\e\\[[0-9;]*m//g' | grep -v '^[[:space:]]*$')
+    reason=$(grep -m1 -iE 'error|fail|cannot|can.t|could( not|n.t)' <<<"$clean") ||
+        reason=$(tail -n1 <<<"$clean")
+    line ✗ "$name" "failed: ${reason:-exit status $status}"
+    failed=1
+}
+
+# shellcheck disable=SC2329
+restart_waybar() {
+    pkill -x waybar
+    for _ in {1..40}; do
+        pgrep -x waybar >/dev/null || break
+        sleep 0.05
+    done
+    setsid -f "$config/waybar/launch.sh" >/dev/null 2>&1
+    sleep 0.5
+    if ! pgrep -x waybar >/dev/null; then
+        echo "waybar didn't start; run $config/waybar/launch.sh to see why"
+        return 1
+    fi
+}
+
+# shellcheck disable=SC2329
+reload_swaync() {
+    "$config/hypr/scripts/nightlight" swaync-config && swaync-client -R -rs -sw
+}
+
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    step Hyprland reloaded hyprctl reload
+else
+    skip Hyprland "not in a Hyprland session"
+fi
+
+if pgrep -x waybar >/dev/null; then
+    step waybar restarted restart_waybar
+else
+    skip waybar "not running"
+fi
+
+if pgrep -x swaync >/dev/null; then
+    step swaync reloaded reload_swaync
+else
+    skip swaync "not running"
+fi
+
+if systemctl --user is-active --quiet hypridle.service 2>/dev/null; then
+    step hypridle restarted systemctl --user restart hypridle.service
+else
+    skip hypridle "service not active"
+fi
+
+if command -v tmux >/dev/null && tmux list-sessions >/dev/null 2>&1; then
+    step tmux reloaded tmux source-file "$config/tmux/tmux.conf"
+else
+    skip tmux "not running"
+fi
+
+if command -v bat >/dev/null; then
+    step "bat cache" rebuilt bat cache --build
+else
+    skip "bat cache" "bat not installed"
+fi
+
+line ○ "GTK apps" "not reloaded: restart them by hand"
+
+qt=()
+for tool in qt5ct qt6ct; do
+    src=$config/$tool/colors/TokyoLantern.conf
+    dest=/usr/share/$tool/colors/
+    [[ -f $src ]] || continue
+    if ! cmp -s "$src" "$dest/TokyoLantern.conf"; then
+        printf -v cmd 'sudo cp %q %q' "$src" "$dest"
+        qt+=("$cmd")
+    fi
+done
+if ((${#qt[@]} > 0)); then
+    line ○ "Qt colors" "out of date in /usr/share; copy them:"
+    printf '  %s\n' "${qt[@]}"
+fi
+
+exit "$failed"

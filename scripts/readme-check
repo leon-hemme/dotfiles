@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Check that the facts in README.md still match the repository."""
+
+import argparse
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+PROG = "readme-check"
+
+HELP = """\
+Check that README.md still matches the repository:
+  - the `stow ...` commands together name every stow package, and only those
+  - the "Groups:" line in Install names every package group in packages/
+  - each linked program in the Overview table is in a package list
+  - each color in the Theme table is a name in theme/palette.toml
+Links and #anchors are checked by link-check (from agent-setup).
+
+exit status: 0 README matches, 1 problems found, 2 wrong usage
+"""
+
+# Overview names whose package is called differently.
+ALIASES = {"adw-gtk3": "adw-gtk-theme"}
+
+# Package lists that are not optional groups.
+NOT_GROUPS = {"core", "local"}
+
+LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)]+)\)")
+TICKED = re.compile(r"`([^`]+)`")
+
+
+class Report:
+    def __init__(self):
+        self.problems = []
+
+    def add(self, line, text):
+        self.problems.append(f"README.md:{line}: {text}" if line else f"README.md: {text}")
+
+
+def section(lines, name):
+    """(line number, text) pairs of one '## ' section."""
+    inside = False
+    for number, line in enumerate(lines, 1):
+        if line.startswith("## "):
+            inside = line[3:].strip() == name
+            continue
+        if inside:
+            yield number, line
+
+
+def table_rows(rows):
+    for number, line in rows:
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.lstrip().startswith("|") and not set("".join(cells)) <= set("-: "):
+            yield number, cells
+
+
+def stow_packages(root):
+    """Top-level folders with a dotfile or dot folder for $HOME, among the files git knows."""
+    done = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    found = set()
+    for name in done.stdout.split("\0"):
+        parts = name.split("/")
+        if (
+            len(parts) >= 2
+            and not parts[0].startswith(".")
+            and parts[1].startswith(".")
+            and parts[1] != ".stow-local-ignore"
+        ):
+            found.add(parts[0])
+    return found
+
+
+def check_stow(root, lines, report):
+    packages = stow_packages(root)
+    all_listed, first = set(), None
+    for i, line in enumerate(lines):
+        if re.match(r"^\s*stow [a-z]", line):
+            start, words = i + 1, []
+            while True:
+                words += line.strip().rstrip("\\").split()
+                if not line.rstrip().endswith("\\") or i + 1 >= len(lines):
+                    break
+                i += 1
+                line = lines[i]
+            listed = set(words[1:])
+            all_listed |= listed
+            first = first or start
+            if extra := sorted(listed - packages):
+                report.add(
+                    start, f"stow command names folders that aren't packages: {', '.join(extra)}"
+                )
+    if first is None:
+        report.add(0, "no `stow ...` command found")
+    elif missing := sorted(packages - all_listed):
+        report.add(first, f"no stow command names these packages: {', '.join(missing)}")
+
+
+def check_groups(root, lines, report):
+    groups = {p.stem for p in (root / "packages").glob("*.txt")} - NOT_GROUPS
+    for number, line in enumerate(lines, 1):
+        m = re.match(r"^\s*Groups: (.*)$", line)
+        if m:
+            text, i = m.group(1), number
+            while not text.rstrip().endswith(".") and i < len(lines):
+                text += " " + lines[i]
+                i += 1
+            listed = set(TICKED.findall(text))
+            if missing := sorted(groups - listed):
+                report.add(number, f"Groups line misses: {', '.join(missing)}")
+            if extra := sorted(listed - groups):
+                report.add(
+                    number, f"Groups line names groups without a packages/*.txt: {', '.join(extra)}"
+                )
+            return
+    report.add(0, 'no "Groups:" line found in Install')
+
+
+def check_overview(root, lines, report):
+    packages = set()
+    for p in (root / "packages").glob("*.txt"):
+        if p.stem != "local":
+            packages |= {w for w in p.read_text(encoding="utf-8").split() if not w.startswith("#")}
+    rows = list(table_rows(section(lines, "Overview")))
+    if not rows:
+        report.add(0, "no table found in Overview")
+    for number, cells in rows:
+        for name, _ in LINK.findall(cells[-1]):
+            package = ALIASES.get(name.lower(), name.lower())
+            if package not in packages:
+                report.add(
+                    number,
+                    f"Overview lists {name}, but no package list has {package}",
+                )
+
+
+def check_colors(root, lines, report):
+    try:
+        with open(root / "theme" / "palette.toml", "rb") as f:
+            variants = tomllib.load(f).get("variants", {})
+        names = {name for v in variants.values() for name in v.get("palette", {})}
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        report.add(0, f"can't read theme/palette.toml: {e}")
+        return
+    rows = [(n, c) for n, c in table_rows(section(lines, "Theme")) if len(c) >= 2]
+    if not rows:
+        report.add(0, "no color table found in Theme")
+    for number, cells in rows[1:]:
+        color = TICKED.findall(cells[1])
+        if not color:
+            report.add(number, f"color cell has no `name`: {cells[1]}")
+        elif color[0] not in names:
+            report.add(number, f"{color[0]} is not a color in theme/palette.toml")
+
+
+def repo_root():
+    done = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"], check=False, capture_output=True, text=True
+    )
+    return Path(done.stdout.strip()) if done.returncode == 0 else None
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog=PROG, description=HELP, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--root", metavar="DIR", help="repository to check (default: the one you are in)"
+    )
+    args = parser.parse_args()
+
+    root = Path(args.root) if args.root else repo_root()
+    if root is None:
+        print(f"{PROG}: not in a git repository", file=sys.stderr)
+        print(f"{PROG}: run it inside the dotfiles repository, or give --root DIR", file=sys.stderr)
+        return 2
+    try:
+        lines = (root / "README.md").read_text(encoding="utf-8").splitlines()
+    except OSError as e:
+        print(f"{PROG}: can't read {root / 'README.md'}: {e.strerror}", file=sys.stderr)
+        print(f"{PROG}: check the path", file=sys.stderr)
+        return 1
+
+    report = Report()
+    check_stow(root, lines, report)
+    check_groups(root, lines, report)
+    check_overview(root, lines, report)
+    check_colors(root, lines, report)
+
+    if report.problems:
+        for p in report.problems:
+            print(f"{PROG}: {p}", file=sys.stderr)
+        count = len(report.problems)
+        noun = "problem" if count == 1 else "problems"
+        print(
+            f"{PROG}: {count} {noun}; update README.md to match the repository"
+            " (Overview names that differ from their package go in ALIASES in this script)",
+            file=sys.stderr,
+        )
+        return 1
+    print("README.md matches the repository.")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except BrokenPipeError:
+        sys.exit(1)

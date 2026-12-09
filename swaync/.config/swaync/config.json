@@ -1,0 +1,71 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "ignore-gtk-theme": true,
+  "cssPriority": "user",
+  "layer-shell": true,
+  "layer-shell-cover-screen": true,
+  "layer": "overlay",
+  "control-center-layer": "top",
+  "positionX": "right",
+  "positionY": "top",
+  "control-center-margin-top": 6,
+  "control-center-margin-right": 6,
+  "control-center-margin-bottom": 0,
+  "control-center-margin-left": 0,
+  "fit-to-screen": false,
+  "control-center-width": 420,
+  "control-center-height": -1,
+  "timeout": 10,
+  "timeout-low": 5,
+  "timeout-critical": 0,
+  "notification-window-width": 420,
+  "notification-2fa-action": false,
+  "notification-inline-replies": false,
+  "notification-grouping": true,
+  "relative-timestamps": true,
+  "image-visibility": "when-available",
+  "keyboard-shortcuts": true,
+  "transition-time": 150,
+  "hide-on-clear": false,
+  "hide-on-action": true,
+  "text-empty": "No notifications",
+  "script-fail-notify": true,
+  "scripts": {
+    "track-critical": {
+      "exec": "~/.config/swaync/scripts/critical-add.sh",
+      "urgency": "Critical"
+    }
+  },
+  "notification-visibility": {
+    "no-popups": {
+      "state": "muted",
+      "app-name": ".*"
+    }
+  },
+  "widgets": [
+    "buttons-grid",
+    "title",
+    "notifications"
+  ],
+  "widget-config": {
+    "title": {
+      "text": "Notifications",
+      "clear-all-button": true,
+      "button-text": "Clear all"
+    },
+    "notifications": {
+      "vexpand": false
+    },
+    "buttons-grid": {
+      "buttons-per-row": 1,
+      "actions": [
+        {
+          "label": "󰖙  Night light",
+          "type": "toggle",
+          "active": false,
+          "command": "~/.config/hypr/scripts/nightlight toggle"
+        }
+      ]
+    }
+  }
+}

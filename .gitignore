@@ -1,0 +1,19 @@
+# backups made while editing
+*.bak-*
+
+# generated
+__pycache__/
+.ruff_cache/
+.cc-writes/
+*.log
+
+# private, per machine
+/bashrc/bashrc/local.sh
+/packages/local.txt
+/gtk-3.0/.config/gtk-3.0/bookmarks
+/sddm/tokyo-lantern/background.jpg
+/git/.config/git/local
+
+# kept out for now
+/firewall/
+/claude-vm/

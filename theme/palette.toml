@@ -1,0 +1,128 @@
+# Tokyo Lantern as a scheme for the color roles in the ux skill (colors.md); format as in its schemes/.
+name = "Tokyo Lantern"
+source = "tokyonight.nvim, night style"
+dim_alpha = 0.7
+
+[variants.night]
+dark = true
+
+[variants.night.palette]
+bg = "#1a1b26"
+bg_dark = "#16161e"
+surface = "#1f2335"
+bg_hl = "#292e42"
+bg_box = "#3b4261"
+border = "#545c7e"
+fg = "#c0caf5"
+fg_dim = "#a9b1d6"
+muted = "#8b94bf"
+white = "#eeeeec"
+blue = "#7aa2f7"
+cyan = "#7dcfff"
+magenta = "#bb9af7"
+green = "#9ece6a"
+yellow = "#e0af68"
+orange = "#ff9e64"
+red = "#f7768e"
+black = "#15161e"
+bright_red = "#ff899d"
+bright_green = "#9fe044"
+bright_yellow = "#faba4a"
+bright_blue = "#8db0ff"
+bright_magenta = "#c7a9ff"
+bright_cyan = "#a4daff"
+
+[roles]
+background = "bg"
+surface = "surface"
+raised = "bg_hl"
+selection = "bg_hl"
+current = "bg_hl"
+border = "border"
+text = "fg"
+muted = "muted"
+error = "red"
+warning = "yellow"
+success = "green"
+info = "blue"
+accent = "magenta"
+
+[terminal]
+black = "black"
+red = "red"
+green = "green"
+yellow = "yellow"
+blue = "blue"
+magenta = "magenta"
+cyan = "cyan"
+white = "fg_dim"
+bright_black = "muted"
+bright_red = "bright_red"
+bright_green = "bright_green"
+bright_yellow = "bright_yellow"
+bright_blue = "bright_blue"
+bright_magenta = "bright_magenta"
+bright_cyan = "bright_cyan"
+bright_white = "fg"
+
+[hover]
+color = "white"
+alpha = 0.15
+
+# [foreground, background, minimum]; hover:x = x under the hover overlay, dim:x = x at dim_alpha
+[contrast]
+text = [
+  ["fg", "bg", 4.5],
+  ["fg", "bg_dark", 4.5],
+  ["fg", "surface", 4.5],
+  ["fg", "bg_hl", 4.5],
+  ["fg", "bg_box", 4.5],
+  ["fg", "hover:bg_hl", 4.5],
+  ["fg_dim", "bg", 4.5],
+  ["fg_dim", "surface", 4.5],
+  ["fg_dim", "bg_hl", 4.5],
+  ["fg_dim", "hover:surface", 4.5],
+  ["muted", "bg", 4.5],
+  ["muted", "bg_dark", 4.5],
+  ["muted", "surface", 4.5],
+  ["muted", "bg_hl", 4.5],
+  ["white", "bg_box", 4.5],
+  ["white", "hover:bg_box", 4.5],
+  ["bg", "magenta", 4.5],
+  ["bg", "hover:magenta", 4.5],
+  ["bg", "blue", 4.5],
+  ["bg", "hover:blue", 4.5],
+  ["bg", "red", 4.5],
+  ["bg", "hover:red", 4.5],
+  ["bg", "fg", 4.5],
+  ["blue", "bg", 4.5],
+  ["cyan", "bg", 4.5],
+  ["magenta", "bg", 4.5],
+  ["green", "bg", 4.5],
+  ["yellow", "bg", 4.5],
+  ["orange", "bg", 4.5],
+  ["red", "bg", 4.5],
+]
+gtk = [
+  ["fg", "bg_dark", 4.5],
+  ["fg", "bg_hl", 4.5],
+  ["dim:fg", "bg", 4.5],
+  ["dim:fg", "bg_dark", 4.5],
+  ["dim:fg", "surface", 4.5],
+  ["dim:fg", "bg_hl", 4.5],
+  ["magenta", "surface", 4.5],
+  ["magenta", "bg_hl", 4.5],
+  ["red", "bg_hl", 4.5],
+  ["yellow", "bg_hl", 4.5],
+  ["green", "bg_hl", 4.5],
+  ["bg", "yellow", 4.5],
+  ["bg", "green", 4.5],
+]
+icons = [
+  ["yellow", "hover:bg_box", 3.0],
+  ["green", "hover:bg_box", 3.0],
+  ["cyan", "hover:bg_box", 3.0],
+  ["magenta", "bg_box", 3.0],
+  ["muted", "bg_box", 3.0],
+  ["magenta", "bg", 3.0],
+]

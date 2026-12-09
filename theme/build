@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Write every app's color file from theme/palette.toml, or check them.
+
+Usage: theme/build [--check]
+
+Templates in theme/templates/ mirror the repo path they are written to.
+Placeholders: {{name}} -> #rrggbb, {{name.hex}} -> rrggbb, {{name.rgb}} -> r, g, b,
+{{name.qt}} -> #ffrrggbb, {{hover_alpha}}, {{dim_alpha}}, {{palette_name}}.
+palette.toml is a scheme for the color roles in the ux skill; --check also runs its colors check,
+which reports without failing for now.
+"""
+
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+THEME = Path(__file__).resolve().parent
+REPO = THEME.parent
+TEMPLATES = THEME / "templates"
+LICENSE = THEME / "LICENSE-tokyonight"
+COLORS_CHECK = Path.home() / ".claude/skills/ux/colors"
+LICENSE_DIRS = [
+    "alacritty/.config/alacritty/themes",
+    "bat/.config/bat/themes",
+    "btop/.config/btop/themes",
+]
+STARSHIP = REPO / "starship/.config/starship/starship.toml"
+STARSHIP_TABLE = "[palettes.tokyo-lantern]"
+VSCODIUM = REPO / "vscodium/.config/VSCodium/User/settings.json"
+VSCODIUM_THEME = "[Tokyo Night]"
+SCAN_SKIP_DIRS = {".git", ".vscode", "claude", "claude-vm", "docs", "firewall", "packages", "theme"}
+SCAN_SKIP_FILES = {"lazy-lock.json"}
+PLACEHOLDER = re.compile(r"\{\{(\w+)(?:\.(hex|rgb|qt))?\}\}")
+HEX = re.compile(r"(?:#|rgba?\()([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?\b")
+
+
+def load():
+    with open(THEME / "palette.toml", "rb") as f:
+        data = tomllib.load(f)
+    (variant,) = data["variants"].values()
+    data["hover_alpha"] = data["hover"]["alpha"]
+    return data, {k: v.lower() for k, v in variant["palette"].items()}
+
+
+def channels(hex_color):
+    h = hex_color.lstrip("#")
+    return [int(h[i : i + 2], 16) for i in (0, 2, 4)]
+
+
+def luminance(hex_color):
+    def lin(c):
+        c /= 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = map(lin, channels(hex_color))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def ratio(a, b):
+    hi, lo = sorted([luminance(a), luminance(b)], reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def blend(top, bottom, alpha):
+    mixed = [round(alpha * t + (1 - alpha) * b) for t, b in zip(channels(top), channels(bottom))]
+    return "#" + "".join(f"{c:02x}" for c in mixed)
+
+
+def render(text, data, colors, source):
+    def sub(m):
+        name, form = m.group(1), m.group(2)
+        if name in ("hover_alpha", "dim_alpha"):
+            return str(data[name])
+        if name == "palette_name":
+            return data["name"]
+        if name not in colors:
+            sys.exit(
+                f"theme/build: {source}: unknown color '{name}'.\n"
+                "Add it to theme/palette.toml or fix the template."
+            )
+        value = colors[name]
+        if form == "hex":
+            return value[1:]
+        if form == "rgb":
+            return ", ".join(str(c) for c in channels(value))
+        if form == "qt":
+            return "#ff" + value[1:]
+        return value
+
+    return PLACEHOLDER.sub(sub, text)
+
+
+def starship_text(colors):
+    text = STARSHIP.read_text()
+    lines = text.splitlines(keepends=True)
+    start = next((i for i, line in enumerate(lines) if line.strip() == STARSHIP_TABLE), None)
+    if start is None:
+        sys.exit(
+            f"theme/build: {STARSHIP.relative_to(REPO)} has no {STARSHIP_TABLE} table.\n"
+            "Add the table header, then run theme/build again."
+        )
+    end = start + 1
+    while end < len(lines) and lines[end].strip() and not lines[end].startswith("["):
+        end += 1
+    body = [f"{k} = '{v}'\n" for k, v in colors.items()]
+    return "".join(lines[: start + 1] + body + lines[end:])
+
+
+def vscodium_text(colors):
+    settings = json.loads(VSCODIUM.read_text())
+    settings["workbench.colorCustomizations"] = {
+        VSCODIUM_THEME: {
+            "editorLineNumber.foreground": colors["muted"],
+            "editor.inactiveSelectionBackground": colors["bg_box"],
+        }
+    }
+    settings["editor.tokenColorCustomizations"] = {VSCODIUM_THEME: {"comments": colors["muted"]}}
+    return json.dumps(settings, indent=4, ensure_ascii=False)
+
+
+def outputs(data, colors):
+    result = {}
+    for template in sorted(TEMPLATES.rglob("*")):
+        if template.is_file() and ".bak-" not in template.name:
+            rel = template.relative_to(TEMPLATES)
+            result[REPO / rel] = render(template.read_text(), data, colors, rel)
+    for directory in LICENSE_DIRS:
+        result[REPO / directory / LICENSE.name] = LICENSE.read_text()
+    result[STARSHIP] = starship_text(colors)
+    result[VSCODIUM] = vscodium_text(colors)
+    return result
+
+
+def contrast_problems(data, colors):
+    problems = []
+    for group in data["contrast"].values():
+        for fg, bg, minimum in group:
+            bg_value = colors[bg.removeprefix("hover:")]
+            if bg.startswith("hover:"):
+                bg_value = blend(colors[data["hover"]["color"]], bg_value, data["hover_alpha"])
+            fg_value = colors[fg.removeprefix("dim:")]
+            if fg.startswith("dim:"):
+                fg_value = blend(fg_value, bg_value, data["dim_alpha"])
+            value = ratio(fg_value, bg_value)
+            if value < minimum:
+                problems.append(f"contrast: {fg} on {bg} is {value:.2f}:1, needs {minimum}:1")
+    return problems
+
+
+def roles_check():
+    if not COLORS_CHECK.exists():
+        return [f"colors check skipped: {COLORS_CHECK} not found"]
+    run = subprocess.run(
+        [COLORS_CHECK, "check", THEME / "palette.toml"], capture_output=True, text=True, check=False
+    )
+    if run.returncode == 0:
+        return []
+    return [f"roles (not failing): {line}" for line in (run.stdout + run.stderr).splitlines()]
+
+
+def stray_colors(colors, generated):
+    names = {v: k for k, v in reversed(colors.items())}
+    problems = []
+    for path in sorted(REPO.rglob("*")):
+        rel = path.relative_to(REPO)
+        if (
+            not path.is_file()
+            or path.is_symlink()
+            or rel.parts[0] in SCAN_SKIP_DIRS
+            or len(rel.parts) == 1
+            or path in generated
+            or path.name in SCAN_SKIP_FILES
+            or path.suffix == ".md"
+            or ".bak-" in path.name
+            or path.name.startswith("LICENSE")
+        ):
+            continue
+        try:
+            text = path.read_text()
+        except UnicodeDecodeError:
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            for m in HEX.finditer(line):
+                name = names.get("#" + m.group(1).lower())
+                fix = f"{{{{{name}}}}}" if name else "a color from theme/palette.toml"
+                problems.append(
+                    f"{rel}:{number}: {m.group(0)} is hand-written; use {fix} in a template"
+                )
+    return problems
+
+
+def main(argv):
+    if argv in (["-h"], ["--help"]):
+        print(__doc__.strip())
+        return 0
+    if argv not in ([], ["--check"]):
+        print(__doc__.strip().splitlines()[2], file=sys.stderr)
+        return 2
+    data, colors = load()
+    files = outputs(data, colors)
+    if argv == ["--check"]:
+        problems = contrast_problems(data, colors)
+        stale = [p for p, text in files.items() if not p.exists() or p.read_text() != text]
+        problems += [f"out of date: {p.relative_to(REPO)}" for p in stale]
+        problems += stray_colors(colors, set(files))
+        for note in roles_check():
+            print(note)
+        for problem in problems:
+            print(problem)
+        if problems:
+            count = len(problems)
+            print(
+                f"{count} {'problem' if count == 1 else 'problems'}. "
+                "Run theme/build for out-of-date files; move hand-written colors into theme/templates/."
+            )
+            return 1
+        print(f"{data['name']}: contrast passes, {len(files)} generated files up to date.")
+        return 0
+    changed = 0
+    for path, text in files.items():
+        if path.exists() and path.read_text() == text:
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        print(f"wrote {path.relative_to(REPO)}")
+        changed += 1
+    if changed:
+        print(
+            f"{changed} {'file' if changed == 1 else 'files'} changed. Run config-reload to apply them."
+        )
+    else:
+        print("Up to date.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

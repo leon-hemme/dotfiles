@@ -1,0 +1,35 @@
+[general]
+import = ["~/.config/alacritty/themes/tokyo-lantern.toml"]
+
+[colors]
+draw_bold_text_with_bright_colors = true
+
+[font]
+size = 12.0
+
+[font.normal]
+family = "JetBrainsMonoNLNerdFont"
+
+[[keyboard.bindings]]
+action = "ToggleFullscreen"
+key = "F11"
+
+[[keyboard.bindings]]
+action = "ScrollPageUp"
+key = "PageUp"
+mode = "~Alt"
+
+[[keyboard.bindings]]
+action = "ScrollPageDown"
+key = "PageDown"
+mode = "~Alt"
+
+[scrolling]
+history = 5000
+
+[window]
+opacity = 0.9
+
+[window.padding]
+x = 5
+y = 5

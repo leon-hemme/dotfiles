@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Print, write or check the Hyprland keybindings as a Markdown table."""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+PROG = "keybindings"
+COMMAND = "~/.config/hypr/scripts/keybindings"
+
+HELP = """\
+Print the keybindings of the running Hyprland as a Markdown table.
+Each bind's name comes from its `description` in hyprland.lua.
+
+examples:
+  keybindings                            print the table
+  keybindings --write KEYBINDINGS.md     write it to a file
+  keybindings --check KEYBINDINGS.md     exit 1 if the file is out of date
+  hyprctl binds -j | keybindings --input -
+
+exit status: 0 done, 1 out of date or failed, 2 wrong usage
+"""
+
+HEADER = """\
+# Keybindings
+
+Generated from the running Hyprland by `~/.config/hypr/scripts/keybindings`; the names come
+from each bind's `description` in `hypr/.config/hypr/hyprland.lua`. Don't edit this file:
+change the binds, then run `~/.config/hypr/scripts/keybindings --write KEYBINDINGS.md`.
+
+| Keys | Action |
+|---|---|
+"""
+
+MODIFIERS = [(64, "Super"), (4, "Ctrl"), (8, "Alt"), (1, "Shift")]
+MOUSE_BUTTONS = {"mouse:272": "Left drag", "mouse:273": "Right drag", "mouse:274": "Middle drag"}
+NAMED_KEYS = {
+    "mouse_down": "Scroll down",
+    "mouse_up": "Scroll up",
+    "return": "Return",
+    "tab": "Tab",
+    "print": "Print",
+    "space": "Space",
+    "escape": "Esc",
+}
+
+
+class Failure(Exception):
+    """An error to report as lines on stderr, the last one saying what to do."""
+
+    def __init__(self, *lines):
+        super().__init__(lines[0])
+        self.lines = lines
+
+
+def read_binds(source):
+    if source is None:
+        try:
+            done = subprocess.run(
+                ["hyprctl", "binds", "-j"], check=False, capture_output=True, text=True, timeout=10
+            )
+        except FileNotFoundError:
+            raise Failure(
+                "can't read the keybindings: hyprctl is not installed", "install hyprland"
+            )
+        except subprocess.TimeoutExpired:
+            raise Failure(
+                "can't read the keybindings: hyprctl did not answer within 10 seconds",
+                "check that Hyprland is responding, then try again",
+            )
+        if done.returncode != 0:
+            reason = (done.stdout + done.stderr).strip() or f"exit status {done.returncode}"
+            raise Failure(
+                f"can't read the keybindings from Hyprland ({reason})",
+                "run this inside a Hyprland session",
+            )
+        text, name = done.stdout, "hyprctl"
+    elif source == "-":
+        text, name = sys.stdin.read(), "stdin"
+    else:
+        try:
+            with open(source, encoding="utf-8") as f:
+                text = f.read()
+        except OSError as e:
+            raise Failure(f"can't read {source}: {e.strerror}", "check the path")
+        name = source
+    try:
+        binds = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise Failure(
+            f"{name} did not give valid JSON ({e.msg}, line {e.lineno})",
+            "give it the output of `hyprctl binds -j`",
+        )
+    if not isinstance(binds, list) or not all(valid(b) for b in binds):
+        raise Failure(
+            f"{name} did not give a list of keybindings",
+            "give it the output of `hyprctl binds -j`",
+        )
+    return binds
+
+
+def valid(bind):
+    return (
+        isinstance(bind, dict)
+        and isinstance(bind.get("key"), str)
+        and isinstance(bind.get("modmask"), int)
+        and isinstance(bind.get("description", ""), str)
+    )
+
+
+def key_name(bind):
+    key = bind["key"]
+    if bind.get("mouse") and key in MOUSE_BUTTONS:
+        return MOUSE_BUTTONS[key]
+    if key.lower() in NAMED_KEYS:
+        return NAMED_KEYS[key.lower()]
+    if key.startswith("XF86"):
+        short = re.sub(r"^(Audio|Mon)", "", key[4:])
+        return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", short)
+    return key.upper() if len(key) == 1 else key
+
+
+def modifiers(bind):
+    return [name for bit, name in MODIFIERS if bind["modmask"] & bit]
+
+
+def action(bind):
+    text = bind.get("description", "").strip()
+    if text:
+        return text
+    command = " ".join(str(bind.get(k, "")) for k in ("dispatcher", "arg")).strip()
+    return f"(no description: {command or 'unknown'})"
+
+
+def merged_keys(keys):
+    if len(keys) > 2 and all(len(k) == 1 and k.isdigit() for k in keys):
+        numbers = [int(k) for k in keys]
+        if numbers == list(range(numbers[0], numbers[0] + len(numbers))):
+            return [f"{keys[0]}-{keys[-1]}"]
+    return keys
+
+
+def rows(binds):
+    groups = {}
+    for bind in binds:
+        submap = bind.get("submap", "")
+        group = (submap, tuple(modifiers(bind)), action(bind))
+        groups.setdefault(group, []).append(key_name(bind))
+    lines = []
+    for (submap, mods, text), keys in groups.items():
+        combos = " / ".join(f"`{'+'.join([*mods, k])}`" for k in merged_keys(keys))
+        text = text.replace("|", r"\|")
+        if submap:
+            combos = f"({submap} mode) {combos}"
+        lines.append(f"| {combos} | {text} |")
+    return lines
+
+
+def missing_descriptions(binds):
+    return sum(1 for b in binds if not b.get("description", "").strip())
+
+
+def table(binds):
+    return HEADER + "\n".join(rows(binds)) + "\n"
+
+
+def write(path, text):
+    folder = os.path.dirname(os.path.abspath(path))
+    try:
+        mode = os.stat(path).st_mode & 0o777
+    except FileNotFoundError:
+        mode = 0o644
+    try:
+        fd, tmp = tempfile.mkstemp(prefix=".keybindings-", dir=folder)
+    except OSError as e:
+        raise Failure(f"can't write {path}: {e.strerror}", "check the folder and its permissions")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except OSError as e:
+        os.unlink(tmp)
+        raise Failure(f"can't write {path}: {e.strerror}", "check the folder and its permissions")
+
+
+def check(path, text, binds):
+    try:
+        with open(path, encoding="utf-8") as f:
+            current = f.read()
+    except FileNotFoundError:
+        current = None
+    except OSError as e:
+        raise Failure(f"can't read {path}: {e.strerror}", "check the path")
+    problems = []
+    missing = missing_descriptions(binds)
+    if missing:
+        noun = "keybinding has" if missing == 1 else "keybindings have"
+        problems.append(f"{missing} {noun} no description in hyprland.lua")
+    if current is None:
+        problems.append(f"{path} does not exist")
+    elif current != text:
+        problems.append(f"{path} is out of date")
+    if problems:
+        fix = f"run: {COMMAND} --write {path}"
+        if missing:
+            fix = f"add the missing descriptions, then {fix}"
+        raise Failure(*problems, fix)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog=PROG,
+        description=HELP,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("-w", "--write", metavar="FILE", help="write the table to FILE")
+    mode.add_argument(
+        "-c",
+        "--check",
+        metavar="FILE",
+        help="exit 1 if FILE is out of date or a bind has no description",
+    )
+    parser.add_argument(
+        "-i",
+        "--input",
+        metavar="FILE",
+        help="read `hyprctl binds -j` output from FILE (- for stdin) instead of Hyprland",
+    )
+    args = parser.parse_args()
+
+    if args.check and args.input is None and not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        print(f"{PROG}: not checked: Hyprland is not running in this session", file=sys.stderr)
+        return 0
+
+    try:
+        binds = read_binds(args.input)
+        text = table(binds)
+        if args.check:
+            check(args.check, text, binds)
+        elif args.write:
+            write(args.write, text)
+            print(f"{PROG}: wrote {args.write}", file=sys.stderr)
+        else:
+            sys.stdout.write(text)
+        missing = missing_descriptions(binds)
+        if missing and not args.check:
+            noun = "keybinding has" if missing == 1 else "keybindings have"
+            print(
+                f"{PROG}: {missing} {noun} no description; add one to each in hyprland.lua",
+                file=sys.stderr,
+            )
+    except Failure as e:
+        for line in e.lines:
+            print(f"{PROG}: {line}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except BrokenPipeError:
+        sys.exit(1)

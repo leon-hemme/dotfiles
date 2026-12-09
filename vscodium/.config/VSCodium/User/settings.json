@@ -1,0 +1,48 @@
+{
+    "workbench.colorTheme": "Tokyo Night",
+    "editor.fontFamily": "'JetBrainsMonoNL Nerd Font', monospace, 'Droid Sans Mono', monospace",
+    "extensions.autoUpdate": "off",
+    "explorer.compactFolders": false,
+    "editor.quickSuggestions": {
+        "other": "offWhenInlineCompletions",
+        "comments": "off",
+        "strings": "off"
+    },
+    "editor.suggest.showWords": false,
+    "editor.renderWhitespace": "all",
+    "editor.formatOnSave": true,
+    "[lua]": {
+        "editor.defaultFormatter": "johnnymorganz.stylua"
+    },
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff"
+    },
+    "[shellscript]": {
+        "editor.defaultFormatter": "mkhl.shfmt"
+    },
+    "editor.rulers": [
+        100
+    ],
+    "explorer.confirmDragAndDrop": false,
+    "explorer.confirmDelete": false,
+    "go.toolsManagement.autoUpdate": false,
+    "[html]": {
+        "editor.defaultFormatter": "vscode.html-language-features"
+    },
+    "claudeCode.preferredLocation": "panel",
+    "workbench.startupEditor": "none",
+    "[css]": {
+        "editor.defaultFormatter": "vscode.css-language-features"
+    },
+    "workbench.colorCustomizations": {
+        "[Tokyo Night]": {
+            "editorLineNumber.foreground": "#8b94bf",
+            "editor.inactiveSelectionBackground": "#3b4261"
+        }
+    },
+    "editor.tokenColorCustomizations": {
+        "[Tokyo Night]": {
+            "comments": "#8b94bf"
+        }
+    }
+}

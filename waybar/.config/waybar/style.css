@@ -1,0 +1,237 @@
+@import "colors.css";
+
+* {
+    font-family: "Noto Sans", "JetBrainsMono Nerd Font", "Symbols Nerd Font", sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    font-feature-settings: "tnum";
+}
+
+window#waybar.main * {
+    font-size: 18px;
+}
+
+window#waybar.side * {
+    font-size: 16px;
+}
+
+tooltip * {
+    font-size: 16px;
+}
+
+window#waybar {
+    background-color: @surface;
+    color: @white;
+}
+
+button {
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+}
+
+/* hover: clickable modules only */
+#pulseaudio:hover,
+box:hover>#custom-player-volume,
+#backlight:hover,
+#battery:hover,
+#clock:hover,
+#tray>widget:hover,
+#power-profiles-daemon:hover,
+box:hover>#custom-notification {
+    box-shadow: inset 0 0 0 100px alpha(@white, 0.15);
+    border-radius: 3px;
+}
+
+/* islands: related modules share a box */
+#workspaces,
+#mpris,
+#tray,
+#audio,
+#system,
+#time {
+    background-color: @bg_box;
+    border-radius: 3px;
+    margin: 5px 5px 5px 0;
+}
+
+.modules-left>widget:first-child>#workspaces {
+    margin-left: 5px;
+}
+
+#clock {
+    padding: 0 10px;
+}
+
+#battery,
+#cpu,
+#memory,
+#backlight,
+#pulseaudio,
+#custom-player-volume,
+#custom-gpu {
+    padding: 0 6px;
+}
+
+/* workspaces */
+#workspaces {
+    padding: 0;
+}
+
+#workspaces button {
+    padding: 0 8px;
+    margin: 0;
+    border-radius: 3px;
+    background-color: transparent;
+    color: @white;
+}
+
+#workspaces button.empty {
+    color: @fg;
+}
+
+#workspaces button.visible {
+    box-shadow: inset 0 0 0 2px @magenta;
+}
+
+#workspaces button.active {
+    background-color: @magenta;
+    color: @bg;
+}
+
+#workspaces button.urgent {
+    background-color: @blue;
+    color: @bg;
+}
+
+#workspaces button:hover {
+    box-shadow: inset 0 0 0 100px alpha(@white, 0.15);
+}
+
+#workspaces button.visible:not(.active):hover {
+    box-shadow: inset 0 0 0 2px @magenta, inset 0 0 0 100px alpha(@white, 0.15);
+}
+
+#workspaces button.empty:not(.active):not(.visible):not(.urgent):hover {
+    color: @white;
+}
+
+/* song display */
+#mpris {
+    padding: 0 10px;
+    color: @white;
+    margin-right: 5px;
+}
+
+box:hover>#mpris {
+    background-image: linear-gradient(alpha(@white, 0.15), alpha(@white, 0.15));
+}
+
+/* tray */
+#tray {
+    padding: 0;
+}
+
+#tray>widget>image {
+    padding: 0 8px;
+}
+
+#tray>.passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray>.needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: @blue;
+}
+
+/* audio */
+#pulseaudio.muted,
+#custom-player-volume.muted {
+    color: @yellow;
+}
+
+/* power profile */
+#power-profiles-daemon {
+    padding: 0 17px 0 9px;
+    margin: 5px 5px 5px 0;
+    border-radius: 3px;
+    background-color: @bg_box;
+    color: @white;
+}
+
+#power-profiles-daemon.performance {
+    padding: 0 14px 0 12px;
+    color: @yellow;
+}
+
+#power-profiles-daemon.power-saver {
+    padding: 0 15px 0 11px;
+    color: @green;
+}
+
+/* battery */
+@keyframes blink {
+    to {
+        background-color: @fg;
+        color: @bg;
+    }
+}
+
+#battery.critical:not(.charging) {
+    background-color: @red;
+    color: @bg;
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: steps(12);
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+/* notification bell */
+#custom-notification {
+    padding: 0 10px;
+    margin: 5px 5px 5px 0;
+    border-radius: 3px;
+    background-color: @bg_box;
+    color: @white;
+}
+
+#custom-notification.notification {
+    background-color: @blue;
+    color: @bg;
+}
+
+#custom-notification.critical {
+    background-color: @red;
+    color: @bg;
+}
+
+/* separators inside islands */
+#custom-player-volume,
+#custom-gpu,
+#memory,
+#backlight,
+#battery,
+#clock.time {
+    background-image: linear-gradient(@muted, @muted);
+    background-size: 1px 50%;
+    background-repeat: no-repeat;
+    background-position: left center;
+}
+
+#custom-player-volume,
+#custom-gpu {
+    background-position: right center;
+}
+
+/* tooltips */
+tooltip {
+    background-color: @bg;
+    border: 1px solid @bg_hl;
+    border-radius: 6px;
+}
+
+tooltip label {
+    color: @fg;
+}

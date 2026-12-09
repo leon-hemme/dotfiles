@@ -1,0 +1,4 @@
+// -*- mode: jsonc -*-
+{
+    "include": ["~/.config/waybar/base.jsonc"]
+}

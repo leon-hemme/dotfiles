@@ -1,0 +1,57 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks
+        entry: gitleaks git --pre-commit --staged --redact --verbose --no-banner --log-level warn
+        language: system
+        pass_filenames: false
+      - id: shfmt
+        name: shfmt
+        entry: shfmt -d
+        language: system
+        types: [shell]
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types: [shell]
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --check --diff
+        language: system
+        types: [python]
+      - id: ruff
+        name: ruff check
+        entry: ruff check
+        language: system
+        types: [python]
+      - id: theme
+        name: theme check
+        entry: theme/build --check
+        language: system
+        pass_filenames: false
+      - id: readme
+        name: readme check
+        entry: scripts/readme-check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: links
+        name: link check
+        entry: sh -c 'if [ -x ~/.claude/scripts/link-check ]; then exec ~/.claude/scripts/link-check; else echo "link-check not installed (agent-setup), skipped"; fi'
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: keybindings
+        name: keybindings check
+        entry: hypr/.config/hypr/scripts/keybindings --check KEYBINDINGS.md
+        language: system
+        pass_filenames: false
+        files: ^(hypr/|KEYBINDINGS\.md$)
+        verbose: true
+      - id: stylua
+        name: stylua
+        entry: stylua --check
+        language: system
+        types: [lua]

@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# wallctl: pick or set the active wallpaper
+set -euo pipefail
+
+dir="$HOME/Pictures/wallpapers"
+link="$dir/active"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/wallctl"
+theme="${XDG_CONFIG_HOME:-$HOME/.config}/wallctl/picker.rasi"
+
+usage() {
+    cat <<'USAGE'
+Usage: wallctl [IMAGE]
+Set the wallpaper. Without IMAGE, pick one from ~/Pictures/wallpapers with rofi.
+IMAGE is a file name in that folder, e.g. wallctl forest.jpg
+USAGE
+}
+
+images() {
+    find "$dir" -maxdepth 1 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+        -printf '%f\n' | sort -f
+}
+
+apply() {
+    local name=$1
+    if [[ $name == */* || ! -f $dir/$name || -L $dir/$name ]]; then
+        echo "wallctl: no such image: $name" >&2
+        return 1
+    fi
+    ln -sfn -- "$name" "$link"
+    pkill -x hyprpaper || true
+    for _ in {1..40}; do
+        pgrep -x hyprpaper >/dev/null || break
+        sleep 0.05
+    done
+    setsid -f hyprpaper >/dev/null 2>&1
+}
+
+thumbnail() {
+    local image=$dir/$1 hash thumb
+    hash=$(printf '%s' "$1" | md5sum | cut -d' ' -f1)
+    thumb=$cache/$hash.jpg
+    if [[ ! $thumb -nt $image ]]; then
+        vipsthumbnail "$image" --size 400x225 --smartcrop centre -o "${thumb}[Q=85]"
+    fi
+    printf '%s' "$thumb"
+}
+
+pick() {
+    if ! command -v rofi >/dev/null; then
+        echo "wallctl: the picker needs rofi" >&2
+        return 1
+    fi
+    local list
+    list=$([[ -d $dir ]] && images || true)
+    if [[ -z $list ]]; then
+        echo "wallctl: no images in ~/Pictures/wallpapers" >&2
+        echo "Add .jpg, .png or .webp files there, then run wallctl again." >&2
+        return 1
+    fi
+    mkdir -p "$cache"
+
+    local current row=0 i=0 name entries="" choice total
+    total=$(wc -l <<<"$list")
+    current=$(readlink "$link" || true)
+    while IFS= read -r name; do
+        [[ $name == "$current" ]] && row=$i
+        i=$((i + 1))
+        if [[ -t 2 ]]; then
+            printf '\rwallctl: preparing thumbnails, %d of %d' "$i" "$total" >&2
+        fi
+        entries+="$name"$'\x1f'"$(thumbnail "$name")"$'\n'
+    done <<<"$list"
+    if [[ -t 2 ]]; then
+        printf '\r\033[K' >&2
+    fi
+
+    choice=$(while IFS=$'\x1f' read -r name thumb; do
+        printf '%s\0icon\x1f%s\n' "$name" "$thumb"
+    done <<<"${entries%$'\n'}" | rofi -dmenu -i -no-custom -show-icons \
+        -p Search -selected-row "$row" -theme "$theme" \
+        -hover-select -me-select-entry '' -me-accept-entry MousePrimary) || return 0
+
+    apply "$choice"
+}
+
+case ${1:-} in
+    "") pick ;;
+    -h | --help) usage ;;
+    *) apply "$1" ;;
+esac

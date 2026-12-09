@@ -1,0 +1,15 @@
+chromaprint
+feishin
+mediainfo-gui
+mkvtoolnix-gui
+mpd
+mpv
+obs-studio
+picard
+rhythmbox
+supersonic-desktop
+v4l2loopback-dkms
+vlc
+vlc-plugin-bluray
+vlc-plugins-all
+whipper

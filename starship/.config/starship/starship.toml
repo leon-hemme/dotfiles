@@ -1,0 +1,214 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = '$all'
+
+scan_timeout = 1
+
+palette = 'tokyo-lantern'
+
+[palettes.tokyo-lantern]
+bg = '#1a1b26'
+bg_dark = '#16161e'
+surface = '#1f2335'
+bg_hl = '#292e42'
+bg_box = '#3b4261'
+border = '#545c7e'
+fg = '#c0caf5'
+fg_dim = '#a9b1d6'
+muted = '#8b94bf'
+white = '#eeeeec'
+blue = '#7aa2f7'
+cyan = '#7dcfff'
+magenta = '#bb9af7'
+green = '#9ece6a'
+yellow = '#e0af68'
+orange = '#ff9e64'
+red = '#f7768e'
+black = '#15161e'
+bright_red = '#ff899d'
+bright_green = '#9fe044'
+bright_yellow = '#faba4a'
+bright_blue = '#8db0ff'
+bright_magenta = '#c7a9ff'
+bright_cyan = '#a4daff'
+
+[username]
+disabled = false
+show_always = true
+style_user = 'bold fg'
+style_root = 'bold red'
+format = '[](cyan) [$user]($style) '
+
+[hostname]
+disabled = false
+ssh_only = false
+ssh_symbol = ' '
+trim_at = '.'
+format = '@ [󰍹](cyan) [$hostname](bold fg_dim) '
+
+[localip]
+disabled = true
+
+[character]
+disabled = false
+success_symbol = '[>](bold green)'
+error_symbol = '[x](bold red)'
+
+[directory]
+read_only = ' 󰌾'
+truncation_length = 10
+truncation_symbol = '…/'
+style = 'bold magenta'
+
+[cmd_duration]
+disabled = false
+show_milliseconds = false
+style = 'bold italic muted'
+
+[time]
+disabled = false
+time_format = '%T'
+style = 'fg:fg_dim'
+format = '[$time]($style) '
+
+[directory.substitutions]
+'Documents' = 'Docs'
+'Pictures' = 'Pics'
+
+[memory_usage]
+symbol = '󰍛 '
+
+[git_branch]
+disabled = false
+symbol = ' '
+
+[git_commit]
+tag_symbol = '  '
+
+[git_status]
+ahead = '>'
+behind = '<'
+diverged = '<>'
+renamed = 'r'
+deleted = 'x'
+style = 'bold blue'
+
+[git_state]
+style = 'bold blue'
+format = '[$state( $progress_current/$progress_total) ]($style)'
+rebase = 'rebase'
+merge = 'merge'
+revert = 'revert'
+cherry_pick = 'cherry'
+bisect = 'bisect'
+am = 'am'
+am_or_rebase = 'am/rebase'
+
+### Symbols for various languages/frameworks/runtimes etc. ###
+[aws]
+symbol = '  '
+
+[buf]
+symbol = ' '
+
+[c]
+symbol = ' '
+
+[conda]
+symbol = ' '
+
+[crystal]
+symbol = ' '
+
+[dart]
+symbol = ' '
+
+[docker_context]
+symbol = ' '
+
+[elixir]
+symbol = ' '
+
+[elm]
+symbol = ' '
+
+[fennel]
+symbol = ' '
+
+[fossil_branch]
+symbol = ' '
+
+[golang]
+symbol = ' '
+
+[guix_shell]
+symbol = ' '
+
+[haskell]
+symbol = ' '
+
+[haxe]
+symbol = ' '
+
+[hg_branch]
+symbol = ' '
+
+[java]
+symbol = ' '
+
+[julia]
+symbol = ' '
+
+[kotlin]
+symbol = ' '
+
+[lua]
+symbol = ' '
+
+[meson]
+symbol = '󰔷 '
+
+[nim]
+symbol = '󰆥 '
+
+[nix_shell]
+symbol = ' '
+
+[nodejs]
+symbol = ' '
+
+[ocaml]
+symbol = ' '
+
+[package]
+symbol = '󰏗 '
+
+[perl]
+symbol = ' '
+
+[php]
+symbol = ' '
+
+[pijul_channel]
+symbol = ' '
+
+[python]
+symbol = ' '
+
+[rlang]
+symbol = '󰟔 '
+
+[ruby]
+symbol = ' '
+
+[rust]
+symbol = ' '
+
+[scala]
+symbol = ' '
+
+[swift]
+symbol = ' '
+
+[zig]
+symbol = ' '

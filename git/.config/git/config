@@ -1,0 +1,15 @@
+[core]
+    pager = delta
+    editor = nvim
+[interactive]
+    diffFilter = delta --color-only
+[init]
+    defaultBranch = main
+[log]
+    decorate = auto
+[pull]
+    rebase = true
+[merge]
+    tool = nvimdiff
+[include]
+    path = ~/.config/git/local

@@ -1,0 +1,15 @@
+gamemode
+goverlay
+lib32-gamemode
+lib32-pipewire
+lib32-pipewire-jack
+lutris
+mangohud
+prismlauncher
+protontricks
+steam
+umu-launcher
+wine
+wine-gecko
+wine-mono
+winetricks

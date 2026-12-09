@@ -1,0 +1,210 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: nightlight COMMAND
+
+Night light on a schedule (hyprsunset.conf), with a manual override that lasts
+until the schedule next turns it on.
+
+Commands:
+  toggle         switch on or off; the swaync button runs this
+  start          follow the schedule again (run at login)
+  tick           re-check the schedule (run by the timer)
+  refresh        update the button text only (run by the timer at midnight)
+  status         print "true" when the night light is on, else "false"
+  swaync-config  write the swaync config with the current button text
+EOF
+}
+
+case ${1:-} in
+    toggle | start | tick | refresh | status | swaync-config) ;;
+    -h | --help)
+        usage
+        exit 0
+        ;;
+    *)
+        usage >&2
+        exit 2
+        ;;
+esac
+
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+runtime=${XDG_RUNTIME_DIR:?nightlight: XDG_RUNTIME_DIR is not set}
+sunset_conf=$config_home/hypr/hyprsunset.conf
+swaync_template=$config_home/swaync/config.json
+swaync_config=$runtime/swaync/config.json
+state_file=$runtime/nightlight
+manual_temperature=4500
+self=$(realpath "$0")
+
+fail() {
+    printf 'nightlight: %s\n' "$1" >&2
+    exit 1
+}
+
+window() {
+    awk '
+        /profile[[:space:]]*\{/ { inp = 1; t = -1; id = 0; next }
+        inp && /time[[:space:]]*=/ { split($3, hm, ":"); t = hm[1] * 60 + hm[2] }
+        inp && /identity[[:space:]]*=/ { id = ($3 == "true") }
+        inp && /\}/ { inp = 0; if (id) end = t; else times[++n] = t }
+        END {
+            if (end == "" || n == 0) exit 1
+            start = -1
+            for (i = 1; i <= n; i++) if (times[i] > end && (start < 0 || times[i] < start)) start = times[i]
+            if (start < 0) for (i = 1; i <= n; i++) if (start < 0 || times[i] < start) start = times[i]
+            print start, end
+        }
+    ' "$sunset_conf" || fail "no schedule in $sunset_conf (needs an identity profile and one with a temperature)"
+}
+
+read -r start end < <(window)
+now=$(date +%s)
+now_min=$((10#$(date +%H) * 60 + 10#$(date +%M)))
+
+hhmm() { printf '%02d:%02d' $(($1 / 60)) $(($1 % 60)); }
+
+next_at() {
+    local t
+    t=$(date -d "today $(hhmm "$1")" +%s)
+    ((t > now)) || t=$(date -d "tomorrow $(hhmm "$1")" +%s)
+    echo "$t"
+}
+
+day_of() { date -d "@$1" +%F; }
+
+clock() {
+    if [[ $(day_of "$1") == "$(day_of "$now")" ]]; then
+        date -d "@$1" +%H:%M
+    else
+        date -d "@$1" '+tomorrow %H:%M'
+    fi
+}
+
+in_night() {
+    if ((start < end)); then
+        ((now_min >= start && now_min < end))
+    else
+        ((now_min >= start || now_min < end))
+    fi
+}
+
+mode=auto
+until=0
+if [[ -f $state_file ]]; then
+    read -r mode until <"$state_file" || true
+    if ! [[ $mode == on || $mode == off ]] || ((until <= now)); then
+        mode=auto
+        rm -f "$state_file"
+    fi
+fi
+
+is_on() {
+    case $mode in
+        on) return 0 ;;
+        off) return 1 ;;
+        *) in_night ;;
+    esac
+}
+
+hint() {
+    case $mode in
+        on) echo "Until $(clock "$(next_at "$end")")" ;;
+        off) echo "Until $(clock "$until")" ;;
+        *) if in_night; then echo "Until $(clock "$(next_at "$end")")"; else echo "On at $(clock "$(next_at "$start")")"; fi ;;
+    esac
+}
+
+sunset_up() {
+    local _
+    for _ in $(seq 30); do
+        hyprctl hyprsunset temperature >/dev/null 2>&1 && return 0
+        sleep 0.1
+    done
+    fail "hyprsunset did not start"
+}
+
+apply() {
+    pkill -x hyprsunset 2>/dev/null || true
+    [[ $mode == off ]] && return 0
+    while pgrep -x hyprsunset >/dev/null; do sleep 0.1; done
+    hyprctl dispatch 'hl.dsp.exec_cmd("hyprsunset")' >/dev/null
+    sunset_up
+    if [[ $mode == on ]]; then
+        hyprctl hyprsunset temperature "$manual_temperature" >/dev/null
+    fi
+}
+
+write_swaync() {
+    local icon active state label
+    if is_on; then icon=󰖔 active=true state=on; else icon=󰖙 active=false state=off; fi
+    label="$icon  Night light: $state
+$(hint)"
+    mkdir -p "$(dirname "$swaync_config")"
+    jq --arg label "$label" --argjson active "$active" '
+        (.["widget-config"]["buttons-grid"].actions[]? | select(.command | test("nightlight")))
+            |= (.label = $label | .active = $active)
+    ' "$swaync_template" >"$swaync_config.tmp"
+    mv "$swaync_config.tmp" "$swaync_config"
+}
+
+reload_swaync() {
+    pgrep -x swaync >/dev/null && swaync-client --reload-config >/dev/null 2>&1 || true
+}
+
+schedule_tick() {
+    local at midnight command=tick
+    if [[ $mode != auto ]]; then
+        at=$until
+    elif in_night; then
+        at=$(next_at "$end")
+    else
+        at=$(next_at "$start")
+    fi
+    midnight=$(date -d 'tomorrow 00:00' +%s)
+    if ((at > midnight)); then
+        at=$midnight
+        command=refresh
+    fi
+    systemctl --user stop 'nightlight-tick-*.timer' >/dev/null 2>&1 || true
+    systemd-run --user --quiet --collect --unit="nightlight-tick-$at" \
+        --on-calendar="$(date -d "@$at" '+%F %T')" "$self" "$command"
+}
+
+update() {
+    apply
+    write_swaync
+    reload_swaync
+    schedule_tick
+}
+
+case ${1:-} in
+    toggle)
+        if is_on; then target=off; else target=on; fi
+        rm -f "$state_file"
+        mode=auto
+        night=false
+        in_night && night=true
+        if [[ ($target == on && $night == false) || ($target == off && $night == true) ]]; then
+            mode=$target
+            until=$(next_at "$start")
+            echo "$mode $until" >"$state_file"
+        fi
+        update
+        ;;
+    start)
+        rm -f "$state_file"
+        mode=auto
+        update
+        ;;
+    tick) update ;;
+    refresh)
+        write_swaync
+        reload_swaync
+        schedule_tick
+        ;;
+    status) if is_on; then echo true; else echo false; fi ;;
+    swaync-config) write_swaync ;;
+esac

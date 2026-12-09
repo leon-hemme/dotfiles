@@ -1,0 +1,80 @@
+@import "colors.rasi"
+
+* {
+    font: "Noto Sans 11";
+    background-color: transparent;
+    text-color: @palette-fg;
+}
+
+window {
+    width: 1000px;
+    padding: 16px;
+    background-color: @palette-bg;
+    border: 1px;
+    border-color: @palette-bg-hl;
+    border-radius: 6px;
+}
+
+mainbox {
+    spacing: 12px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    padding: 10px 12px;
+    spacing: 8px;
+    background-color: @palette-surface;
+    border: 1px;
+    border-color: @palette-bg-hl;
+    border-radius: 3px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @palette-fg-dim;
+}
+
+entry {
+    placeholder: "";
+    cursor: text;
+}
+
+listview {
+    columns: 3;
+    lines: 2;
+    spacing: 8px;
+    fixed-height: true;
+    fixed-columns: true;
+    scrollbar: true;
+}
+
+element {
+    orientation: vertical;
+    padding: 6px;
+    spacing: 4px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+element selected.normal {
+    background-color: @palette-magenta;
+    text-color: @palette-bg;
+}
+
+element-icon {
+    size: 180px;
+    cursor: inherit;
+}
+
+element-text {
+    horizontal-align: 0.5;
+    text-color: inherit;
+    cursor: inherit;
+}
+
+scrollbar {
+    handle-width: 6px;
+    handle-color: @palette-muted;
+    background-color: @palette-surface;
+    border-radius: 3px;
+}

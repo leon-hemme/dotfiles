@@ -1,0 +1,123 @@
+@import url("file:///etc/xdg/swaync/style.css");
+
+@import url("colors.css");
+
+:root {
+  --border-radius: 6px;
+  --notification-icon-size: 48px;
+  --font-size-body: 14px;
+  --font-size-summary: 15px;
+}
+
+* {
+  font-family: "Noto Sans", "Symbols Nerd Font", sans-serif;
+}
+
+.control-center {
+  border: 1px solid @bg_hl;
+  padding: 4px;
+}
+
+.control-center .control-center-list-placeholder {
+  color: @muted;
+  opacity: 1;
+}
+
+.widget-title > label {
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: @fg;
+}
+
+.widget-title > button {
+  border-radius: 3px;
+  background: @bg_hl;
+  color: @fg;
+  border: none;
+  box-shadow: none;
+  padding: 2px 10px;
+}
+
+.widget-title > button:hover {
+  background: @bg_hl;
+  box-shadow: inset 0 0 0 100px alpha(@white, 0.15);
+  color: @fg;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  color: @fg_dim;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  color: @fg_dim;
+}
+
+/* critical */
+.notification-row .notification-background .notification.critical {
+  border: 1px solid @red;
+}
+
+.close-button {
+  color: @fg;
+  margin-top: 4px;
+  margin-right: 4px;
+  min-width: 22px;
+  min-height: 22px;
+}
+
+.close-button:hover {
+  background: @bg_hl;
+  box-shadow: inset 0 0 0 100px alpha(@white, 0.15);
+}
+
+/* night light */
+.widget-buttons-grid {
+  padding: 0;
+  margin: 5px;
+}
+
+.widget-buttons-grid flowbox,
+.widget-buttons-grid flowboxchild,
+.widget-buttons-grid flowboxchild:hover,
+.widget-buttons-grid flowboxchild:selected,
+.widget-buttons-grid flowboxchild:focus {
+  background: none;
+  box-shadow: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+}
+
+.widget-buttons-grid flowboxchild > button {
+  /* control-center-width minus gaps and padding */
+  min-width: 372px;
+  border-radius: 3px;
+  background: @bg_box;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  padding: 10px 14px;
+}
+
+.widget-buttons-grid flowboxchild > button label {
+  color: @white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.widget-buttons-grid flowboxchild > button:checked {
+  background: @magenta;
+}
+
+.widget-buttons-grid flowboxchild > button:checked label {
+  color: @bg;
+}
+
+.widget-buttons-grid flowboxchild > button:hover {
+  background-image: linear-gradient(alpha(@white, 0.15), alpha(@white, 0.15));
+}
+
+.widget-buttons-grid flowboxchild > button:focus-visible {
+  outline: 2px solid @magenta;
+  outline-offset: 2px;
+}
