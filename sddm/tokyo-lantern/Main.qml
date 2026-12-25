@@ -44,7 +44,7 @@ Rectangle {
         asynchronous: true
         smooth: true
     }
-    Rectangle { anchors.fill: parent; color: c.bg_dark; opacity: 0.55 }
+    Rectangle { anchors.fill: parent; color: c.bg_dark; opacity: 0.75 }
 
     // ---------- clock ----------
     Column {
@@ -61,7 +61,7 @@ Rectangle {
         Text {
             id: date
             anchors.horizontalCenter: parent.horizontalCenter
-            color: c.fg_dim
+            color: c.fg
             font { family: c.font; pixelSize: 22; weight: Font.Bold }
         }
         Timer {
@@ -162,9 +162,9 @@ Rectangle {
         }
         background: Rectangle {
             radius: 3
-            color: tb.hovered ? Qt.rgba(c.white.r, c.white.g, c.white.b, 0.15) : "transparent"
-            border.width: tb.visualFocus ? 2 : 0
-            border.color: c.magenta
+            color: tb.hovered ? Qt.tint(c.surface, Qt.rgba(c.white.r, c.white.g, c.white.b, 0.15)) : c.surface
+            border.width: tb.visualFocus ? 2 : 1
+            border.color: tb.visualFocus ? c.magenta : c.bg_hl
         }
     }
 
@@ -253,7 +253,7 @@ Rectangle {
         spacing: 10
         Text {
             text: ""   // nf-fa-window_maximize
-            color: c.fg_dim
+            color: c.fg
             font { family: c.iconFont; pixelSize: 18 }
         }
         TnCombo {

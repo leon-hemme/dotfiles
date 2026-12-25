@@ -11,3 +11,6 @@ switch_case_indent = true
 
 [*.{yaml,yml}]
 indent_size = 2
+
+[**/{gtk-3.0,gtk-4.0,swaync}/**.{css,json}]
+indent_size = 2

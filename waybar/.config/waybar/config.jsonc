@@ -1,4 +1,4 @@
 // -*- mode: jsonc -*-
 {
-    "include": ["~/.config/waybar/base.jsonc"]
+    "include": ["~/.config/waybar/hosts/laptop.jsonc"]
 }

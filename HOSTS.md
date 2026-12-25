@@ -22,8 +22,9 @@ Missing file or missing field: that part is simply not set.
 
 ## waybar
 Hyprland starts `~/.config/waybar/launch.sh`, which runs waybar with
-`hosts/<type>.jsonc` (fallback: `config.jsonc`). A host file includes `base.jsonc`
-and overrides only what differs, usually `modules-right`; values in the host file win.
+`hosts/<type>.jsonc` (fallback: `config.jsonc`, the same as the laptop). A host file includes
+`base.jsonc` and overrides only what differs, e.g. `height` or `group/system`; values in the
+host file win.
 Restart waybar with `launch.sh`, not plain `waybar` (that would use the fallback).
 
 ## Shell

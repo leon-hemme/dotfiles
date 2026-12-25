@@ -2,8 +2,6 @@
 
 format = '$all'
 
-scan_timeout = 1
-
 palette = 'tokyo-lantern'
 
 [palettes.tokyo-lantern]

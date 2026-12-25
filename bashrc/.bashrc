@@ -26,7 +26,9 @@ if [ -f "$HOME/.cargo/env" ]; then
 fi
 
 bind "set completion-ignore-case on"
-bind -x '"\C-f": tmux-sessionizer'
+if command -v tmux-sessionizer >/dev/null; then
+    bind -x '"\C-f": tmux-sessionizer'
+fi
 
 ### Environment ###
 export TERMINAL=alacritty

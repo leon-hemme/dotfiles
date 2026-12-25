@@ -68,7 +68,7 @@ fi
 ((${#unsynced[@]} == 0)) || fail "no package database for: ${unsynced[*]}" \
     "run: sudo pacman -Syu"
 
-command -v yay >/dev/null || fail "yay not found" "install yay first, then run this script again"
+command -v yay >/dev/null || fail "yay not found" "install yay first (README.md, \"Install\"), then run this script again"
 
 if [[ $check_only == true ]]; then
     echo "Ready. Repositories enabled: ${repos[*]}"

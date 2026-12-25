@@ -11,7 +11,7 @@ usage() {
     cat <<'USAGE'
 Usage: wallctl [IMAGE]
 Set the wallpaper. Without IMAGE, pick one from ~/Pictures/wallpapers with rofi.
-IMAGE is a file name in that folder, e.g. wallctl forest.jpg
+IMAGE is a file in that folder, by name or path, e.g. wallctl forest.jpg
 USAGE
 }
 
@@ -23,8 +23,12 @@ images() {
 
 apply() {
     local name=$1
+    if [[ $name == */* && $(dirname -- "$name") -ef $dir ]]; then
+        name=${name##*/}
+    fi
     if [[ $name == */* || ! -f $dir/$name || -L $dir/$name ]]; then
-        echo "wallctl: no such image: $name" >&2
+        echo "wallctl: no such image in ~/Pictures/wallpapers: $1" >&2
+        echo "Give the name of an image in that folder, or run wallctl without one to pick." >&2
         return 1
     fi
     ln -sfn -- "$name" "$link"
@@ -87,5 +91,10 @@ pick() {
 case ${1:-} in
     "") pick ;;
     -h | --help) usage ;;
+    -*)
+        echo "wallctl: unknown option: $1" >&2
+        echo "See: wallctl --help" >&2
+        exit 2
+        ;;
     *) apply "$1" ;;
 esac

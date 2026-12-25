@@ -51,11 +51,13 @@ rofi
 satty
 sddm
 slurp
+solaar
 starship
 stow
 swaync
 thunar
 tmux
+tree-sitter-cli
 ttf-jetbrains-mono-nerd
 ttf-nerd-fonts-symbols
 waybar

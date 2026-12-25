@@ -102,17 +102,18 @@ box:hover>#custom-notification {
 #workspaces button.urgent {
     background-color: @blue;
     color: @bg;
+    box-shadow: none;
 }
 
 #workspaces button:hover {
     box-shadow: inset 0 0 0 100px alpha(@white, 0.15);
 }
 
-#workspaces button.visible:not(.active):hover {
+#workspaces button.visible:not(.active):not(.urgent):hover {
     box-shadow: inset 0 0 0 2px @magenta, inset 0 0 0 100px alpha(@white, 0.15);
 }
 
-#workspaces button.empty:not(.active):not(.visible):not(.urgent):hover {
+#workspaces button.empty:not(.active):not(.urgent):hover {
     color: @white;
 }
 

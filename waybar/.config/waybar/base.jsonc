@@ -14,9 +14,6 @@
         "group/audio",
         "power-profiles-daemon",
         "group/system",
-        "backlight",
-        "battery",
-        "battery#bat2",
         "group/time",
         "custom/notification"
     ],
@@ -42,7 +39,7 @@
     },
     "group/system": {
         "orientation": "horizontal",
-        "modules": ["cpu", "memory"]
+        "modules": ["custom/gpu", "cpu", "memory"]
     },
     "group/time": {
         "orientation": "horizontal",
