@@ -12,14 +12,13 @@ Commands:
   toggle         switch on or off; the swaync button runs this
   start          follow the schedule again (run at login)
   tick           re-check the schedule (run by the timer)
-  refresh        update the button text only (run by the timer at midnight)
   status         print "true" when the night light is on, else "false"
   swaync-config  write the swaync config with the current button text
 EOF
 }
 
 case ${1:-} in
-    toggle | start | tick | refresh | status | swaync-config) ;;
+    toggle | start | tick | status | swaync-config) ;;
     -h | --help)
         usage
         exit 0
@@ -73,15 +72,7 @@ next_at() {
     echo "$t"
 }
 
-day_of() { date -d "@$1" +%F; }
-
-clock() {
-    if [[ $(day_of "$1") == "$(day_of "$now")" ]]; then
-        date -d "@$1" +%H:%M
-    else
-        date -d "@$1" '+tomorrow %H:%M'
-    fi
-}
+clock() { date -d "@$1" +%H:%M; }
 
 in_night() {
     if ((start < end)); then
@@ -110,11 +101,11 @@ is_on() {
 }
 
 hint() {
-    case $mode in
-        on) echo "Until $(clock "$(next_at "$end")")" ;;
-        off) echo "Until $(clock "$until")" ;;
-        *) if in_night; then echo "Until $(clock "$(next_at "$end")")"; else echo "On at $(clock "$(next_at "$start")")"; fi ;;
-    esac
+    if is_on; then
+        echo "On until $(clock "$(next_at "$end")")"
+    else
+        echo "Off until $(clock "$(next_at "$start")")"
+    fi
 }
 
 sunset_up() {
@@ -138,9 +129,9 @@ apply() {
 }
 
 write_swaync() {
-    local icon active state label
-    if is_on; then icon=󰖔 active=true state=on; else icon=󰖙 active=false state=off; fi
-    label="$icon  Night light: $state
+    local icon active label
+    if is_on; then icon=󰖔 active=true; else icon=󰖙 active=false; fi
+    label="$icon  Night light
 $(hint)"
     mkdir -p "$(dirname "$swaync_config")"
     jq --arg label "$label" --argjson active "$active" '
@@ -155,7 +146,7 @@ reload_swaync() {
 }
 
 schedule_tick() {
-    local at midnight command=tick
+    local at
     if [[ $mode != auto ]]; then
         at=$until
     elif in_night; then
@@ -163,14 +154,9 @@ schedule_tick() {
     else
         at=$(next_at "$start")
     fi
-    midnight=$(date -d 'tomorrow 00:00' +%s)
-    if ((at > midnight)); then
-        at=$midnight
-        command=refresh
-    fi
     systemctl --user stop 'nightlight-tick-*.timer' >/dev/null 2>&1 || true
     systemd-run --user --quiet --collect --unit="nightlight-tick-$at" \
-        --on-calendar="$(date -d "@$at" '+%F %T')" "$self" "$command"
+        --on-calendar="$(date -d "@$at" '+%F %T')" "$self" tick
 }
 
 update() {
@@ -200,11 +186,6 @@ case ${1:-} in
         update
         ;;
     tick) update ;;
-    refresh)
-        write_swaync
-        reload_swaync
-        schedule_tick
-        ;;
     status) if is_on; then echo true; else echo false; fi ;;
     swaync-config) write_swaync ;;
 esac

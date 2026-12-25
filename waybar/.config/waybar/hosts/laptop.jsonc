@@ -2,15 +2,6 @@
 {
     "include": ["~/.config/waybar/base.jsonc"],
     "group/system": {
-        "orientation": "horizontal",
         "modules": ["cpu", "memory", "backlight", "battery", "battery#bat2"]
-    },
-    "modules-right": [
-        "tray",
-        "group/audio",
-        "power-profiles-daemon",
-        "group/system",
-        "group/time",
-        "custom/notification"
-    ]
+    }
 }

@@ -14,12 +14,12 @@ No player: empty text (waybar hides the module).
 import json
 import os
 import re
-import signal
 import subprocess
 import sys
 import tempfile
 import threading
-import time
+
+from follow import WITH_PARENT, follow
 
 ICON = "\U000f075a"  # nf-md-music_note
 ICON_MUTED = "\U000f075b"  # nf-md-music_note_off
@@ -28,8 +28,6 @@ RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR")
 VALID_INSTANCE = re.compile(r"[A-Za-z0-9_.-]+")
 POLL_SECONDS = 5
 NORM = 65536
-
-WITH_PARENT = ["setpriv", "--pdeathsig", "TERM", "--"]  # children exit with this script
 
 
 def run(*cmd):
@@ -218,50 +216,27 @@ lock = threading.Lock()
 wake = threading.Event()
 
 
+def set_player(name, instance):
+    with lock:
+        state.update(name=name, instance=instance)
+    wake.set()
+
+
 def follow_players():
-    while True:
-        p = subprocess.Popen(
-            [
-                *WITH_PARENT,
-                "playerctl",
-                "--follow",
-                "metadata",
-                "--format",
-                "{{playerName}}\t{{playerInstance}}",
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-        for raw in p.stdout:
-            name, _, instance = raw.rstrip("\n").partition("\t")
-            with lock:
-                state.update(name=name, instance=instance)
-            wake.set()
-        p.wait()
-        with lock:
-            state.update(name="", instance="")
-        wake.set()
-        time.sleep(2)
+    fields = "{{playerName}}\t{{playerInstance}}"
+    command = ["playerctl", "--follow", "metadata", "--format", fields]
+    for raw in follow(*command, on_end=lambda: set_player("", "")):
+        name, _, instance = raw.rstrip("\n").partition("\t")
+        set_player(name, instance)
 
 
 def follow_streams():
-    while True:
-        p = subprocess.Popen(
-            [*WITH_PARENT, "pactl", "subscribe"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-        for raw in p.stdout:
-            if "sink-input" in raw:
-                wake.set()
-        p.wait()
-        time.sleep(2)
+    for raw in follow("pactl", "subscribe"):
+        if "sink-input" in raw:
+            wake.set()
 
 
 def main():
-    signal.signal(signal.SIGUSR1, lambda *_: wake.set())
     emit("", None, False, False)
     threading.Thread(target=follow_players, daemon=True).start()
     threading.Thread(target=follow_streams, daemon=True).start()

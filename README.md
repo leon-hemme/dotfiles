@@ -35,8 +35,7 @@ All apps use one palette, Tokyo Lantern: [theme/palette.toml](theme/palette.toml
 own variant of Tokyo Night: tokyonight.nvim's "night" style with dimmed text lifted to 4.5:1
 contrast (comments, line numbers, hints, placeholders, terminal bright black).
 
-Each color has one meaning, in every app (names as in the palette). The meanings are the color
-roles of the agent setup's ux skill; `[roles]` in the palette maps them to palette colors.
+Each color has one meaning, in every app (names as in the palette):
 
 | Meaning | Color |
 |---|---|
@@ -54,8 +53,7 @@ In waybar, a state is a colored icon on the module's gray box; filled boxes are 
   from its template in `theme/templates/`, which mirrors the repo's paths, and prints what changed.
   Files with a template are generated: edit the template, never the file.
 - `theme/build --check` checks contrast, that the generated files are current and that no
-  other config has a hand-written color. It runs before every commit. It also runs the ux
-  skill's `colors check` on the palette and prints its findings without failing.
+  other config has a hand-written color. It runs before every commit.
 - GTK: `gtk.css` in `gtk-3.0` and `gtk-4.0` sets the colors of the adw-gtk3 theme (GTK3 and
   GTK4 apps) and of libadwaita apps, and lifts dim text to 4.5:1. Flatpak apps and Firefox keep
   their own colors.
@@ -94,36 +92,39 @@ prefix (`desktop-…`, `laptop-…`): see [HOSTS.md](HOSTS.md).
    ```sh
    sudo hostnamectl hostname desktop-<name>
    ```
-2. Repo and packages:
+2. Repo and packages. On a new Arch system, build the AUR helper `yay` first:
+   ```sh
+   sudo pacman -S --needed git base-devel
+   git clone https://aur.archlinux.org/yay.git ~/yay
+   cd ~/yay && makepkg -si
+   ```
+   Then get the repo and install `core`, everything the setup needs:
    ```sh
    git clone <repo-url> ~/dotfiles
-   ```
-   The lists in `packages/` use Arch package names. `core.txt` holds everything the setup
-   needs; the other files are optional groups.
-   Groups: `apps` (desktop apps, office, TeX), `dev` (compilers, containers, VMs, linters),
-   `gaming` (Steam, Lutris, Wine), `media` (players, recording, music tagging), `nvidia`.
-   `nvidia` is only for NVIDIA GPUs and holds the 580xx driver branch: check that it fits your card.
-   Private packages can go in `packages/local.txt` (gitignored). On other distributions, install
-   the matching packages with your own package manager.
-
-   On Arch, `packages/install.sh` installs them. It needs the AUR helper `yay` and the `core`
-   and `extra` repositories, plus `multilib` for the `gaming` and `nvidia` groups. It checks
-   this before installing; `packages/install.sh --check` checks only.
-   ```sh
    cd ~/dotfiles
    packages/install.sh
    ```
-   This installs `core`. Add groups as you like, e.g. `packages/install.sh dev gaming`.
-3. Configs: each folder mirrors `$HOME` (e.g. `hypr/.config/hypr/` -> `~/.config/hypr/`).
-   Move existing configs away first, stow refuses to overwrite them. Create the folders below
-   first, so stow links the files inside them instead of the whole folder; otherwise files the
-   apps write there would land in the repo.
+   Add optional groups by name, e.g. `packages/install.sh dev gaming`.
+   Groups: `apps` (desktop apps, office, TeX), `dev` (compilers, containers, VMs, linters),
+   `gaming` (Steam, Lutris, Wine), `media` (players, recording, music tagging), `nvidia`.
+
+   - `nvidia` holds the 580xx driver branch: check that it fits your card.
+   - `gaming` and `nvidia` need the `multilib` repository. The script checks this before
+     installing; `packages/install.sh --check` checks only.
+   - Private packages can go in `packages/local.txt` (gitignored).
+   - Other distributions: install the packages listed in `packages/` with your own package
+     manager. The names are Arch's.
+3. Configs. Move existing ones away first, stow refuses to overwrite them. Then:
    ```sh
    mkdir -p ~/.config/{git,gtk-3.0,gtk-4.0,VSCodium/User} \
             ~/.config/systemd/user/swaync.service.d ~/.local/bin ~/Pictures/{wallpapers,screenshots}
    stow alacritty atuin bashrc bat btop config-reload git gtk-3.0 gtk-4.0 hypr nvim \
         qt5ct qt6ct starship swaync tmux vimrc vscodium wallctl waybar
    ```
+   Each folder mirrors `$HOME` (e.g. `hypr/.config/hypr/` -> `~/.config/hypr/`). `mkdir` comes
+   first so that stow links the files inside these folders, not the whole folder; otherwise
+   files the apps write there would land in the repo.
+
    Remove links again: `stow -D <folder>`. Backups (`*.bak-*`) are skipped, see `.stowrc`.
    Git name and email go in `~/.config/git/local`, outside the repo:
    ```sh
@@ -190,7 +191,7 @@ Optional, with the `dev` group:
 
 ## Updating
 
-`git pull`, then run the `stow` command from Install, step 3 again with `-R`. It adds links for new files and removes links to deleted ones. Then run `config-reload`.
+`git pull`, then run the `stow` command from Install, step 3 again with `-R`. It adds links for new files and removes links to deleted ones. Then run `config-reload`, and `:Lazy restore` in Neovim when `lazy-lock.json` changed.
 
 ### Apply changes
 

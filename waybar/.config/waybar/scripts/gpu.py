@@ -9,14 +9,12 @@ import glob
 import json
 import os
 import shutil
-import subprocess
 import time
+
+from follow import follow
 
 INTERVAL = 5
 ICON = "\U000f08ae"  # nf-md-expansion_card
-
-
-WITH_PARENT = ["setpriv", "--pdeathsig", "TERM", "--"]  # children exit with this script
 
 
 def emit(name, load, used=None, total=None, temp=None):
@@ -28,36 +26,22 @@ def emit(name, load, used=None, total=None, temp=None):
     print(json.dumps({"text": f"{ICON}  {load} %", "tooltip": "\n".join(lines)}), flush=True)
 
 
+def hide():
+    print(json.dumps({"text": ""}), flush=True)
+
+
 def nvidia():
     query = "name,utilization.gpu,memory.used,memory.total,temperature.gpu"
-    while True:
-        p = subprocess.Popen(
-            [
-                *WITH_PARENT,
-                "nvidia-smi",
-                "-i",
-                "0",
-                f"--query-gpu={query}",
-                "--format=csv,noheader,nounits",
-                "-l",
-                str(INTERVAL),
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-        for line in p.stdout:
-            parts = [x.strip() for x in line.split(",")]
-            if len(parts) != 5:
-                continue
-            name, load, used, total, temp = parts
-            try:
-                emit(name, int(load), int(used), int(total), int(temp))
-            except ValueError:
-                continue
-        p.wait()
-        print(json.dumps({"text": ""}), flush=True)
-        time.sleep(INTERVAL)
+    command = ["nvidia-smi", "-i", "0", f"--query-gpu={query}", "--format=csv,noheader,nounits"]
+    for line in follow(*command, "-l", str(INTERVAL), on_end=hide, pause=INTERVAL):
+        parts = [x.strip() for x in line.split(",")]
+        if len(parts) != 5:
+            continue
+        name, load, used, total, temp = parts
+        try:
+            emit(name, int(load), int(used), int(total), int(temp))
+        except ValueError:
+            continue
 
 
 def read(path):
@@ -94,4 +78,4 @@ if __name__ == "__main__":
     )
     if amd_devices:
         amd(amd_devices[0])
-    print(json.dumps({"text": ""}), flush=True)
+    hide()

@@ -11,27 +11,27 @@ critical notifications are tracked by ID only (never content):
   - swaync runs ~/.config/swaync/scripts/critical-add.sh for each critical one,
     which appends $SWAYNC_ID to $XDG_RUNTIME_DIR/swaync-critical-ids (RAM, cleared at logout)
   - this script removes IDs when the NotificationClosed D-Bus signal arrives
-  - when the count drops to 0 the file is emptied (also covers swaync restarts)
+  - while the count is 0, IDs older than a few seconds are dropped (also covers
+    swaync restarts); a new ID can arrive just before its count
 """
 
 import json
 import os
-import subprocess
 import threading
 import time
+
+from follow import follow
 
 ICON_BELL = "\U000f009a"  # nf-md-bell
 HINT = "\n\n<small>click: open notifications</small>"
 
 RUNTIME = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
 IDS_FILE = os.path.join(RUNTIME, "swaync-critical-ids")
+ID_GRACE_SECONDS = 5
 
 lock = threading.Lock()
 count = 0
 last_line = None
-
-
-WITH_PARENT = ["setpriv", "--pdeathsig", "TERM", "--"]  # children exit with this script
 
 
 def read_ids():
@@ -53,7 +53,7 @@ def emit():
     global last_line
     with lock:
         ids = read_ids()
-        if count == 0 and ids:
+        if count == 0 and ids and time.time() - os.path.getmtime(IDS_FILE) > ID_GRACE_SECONDS:
             write_ids(set())
             ids = set()
         if count == 0:
@@ -79,58 +79,39 @@ def emit():
             last_line = line
 
 
+def set_count(value):
+    global count
+    count = value
+    emit()
+
+
 def follow_swaync():
     """Notification count from swaync; restarts the client if swaync restarts."""
-    global count
-    while True:
+    for raw in follow("swaync-client", "-swb", on_end=lambda: set_count(0)):
         try:
-            p = subprocess.Popen(
-                [*WITH_PARENT, "swaync-client", "-swb"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                text=True,
-            )
-            for raw in p.stdout:
-                try:
-                    data = json.loads(raw)
-                    count = int(data.get("text") or 0)
-                except (ValueError, TypeError):
-                    continue
-                emit()
-            p.wait()
-        except FileNotFoundError:
-            pass
-        count = 0
-        emit()
-        time.sleep(2)
+            value = int(json.loads(raw).get("text") or 0)
+        except (ValueError, TypeError):
+            continue
+        set_count(value)
 
 
 def follow_closed():
     """Remove critical IDs when their notification is closed."""
     rule = "type='signal',interface='org.freedesktop.Notifications',member='NotificationClosed'"
-    while True:
-        p = subprocess.Popen(
-            [*WITH_PARENT, "dbus-monitor", "--session", rule],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-        expect_id = False
-        for raw in p.stdout:
-            line = raw.strip()
-            if "member=NotificationClosed" in line:
-                expect_id = True
-            elif expect_id and line.startswith("uint32 "):
-                expect_id = False
-                closed = line.split()[1]
-                with lock:
-                    ids = read_ids()
-                    if closed in ids:
-                        ids.discard(closed)
-                        write_ids(ids)
-                emit()
-        p.wait()
-        time.sleep(2)
+    expect_id = False
+    for raw in follow("dbus-monitor", "--session", rule):
+        line = raw.strip()
+        if "member=NotificationClosed" in line:
+            expect_id = True
+        elif expect_id and line.startswith("uint32 "):
+            expect_id = False
+            closed = line.split()[1]
+            with lock:
+                ids = read_ids()
+                if closed in ids:
+                    ids.discard(closed)
+                    write_ids(ids)
+            emit()
 
 
 if __name__ == "__main__":

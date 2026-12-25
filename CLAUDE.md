@@ -10,7 +10,7 @@ The global agent setup (instructions, skills, Claude settings) is a separate rep
 - A new file in a package whose folders aren't linked whole only appears in `$HOME` after a restow: `stow -n -v -R <package>`, then the same without `-n` (the user runs it).
 - Before editing a file git doesn't track (gitignored, or outside the repo), back it up as `<file>.bak-<date>` (gitignored). Tracked files: git is the backup.
 - Technical content only: no names, real hostnames (use `desktop-*`, `laptop-*`), home paths or remote URLs. Exception: credits may name people.
-- Comments in configs are short section labels only. Explain reasons in the conversation, not in the file.
+- Comments in configs are short section labels, plus one line with the reason where a value looks wrong but is intended. No history or version notes.
 - Comments and docs name a color's meaning ("critical", "focus"), not the color, so they stay true when a color changes.
 - Files outside `$HOME` (`/usr/share`, `/etc`) need sudo: give the command instead of running it.
 - When I have to change a file myself, show only the changed lines and where they go (the line to replace or insert after), not the whole file.

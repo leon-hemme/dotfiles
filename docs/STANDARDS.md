@@ -9,7 +9,7 @@ Which standards this repo follows (standards skill). The rules in CLAUDE.md ("Lo
 - **Security (all scripts):** CWE: `cwe:CWE-78` and `cwe:CWE-77` (scripts run commands), `cwe:CWE-22` (paths from arguments and configs), `cwe:CWE-20` (input from files, arguments and other programs), `cwe:CWE-200` (no secrets in files, logs or output), `cwe:CWE-367` and `cwe:CWE-732` (writing files, then renaming them).
 
 ## Proof tools
-- Contrast: `theme/build --check` computes it with the ux skill's formula for the pairs listed in `theme/palette.toml`; pairs not listed there are computed the same way by hand.
+- Contrast: `theme/build --check` computes it with the ux skill's formula for the pairs listed in `theme/palette.toml`; pairs not listed there are computed the same way by hand. It also runs the skill's `colors check`, which only reports. The color meanings in the README are the skill's color roles; `[roles]` in `theme/palette.toml` maps them to palette colors.
 - Scripts and formatting: checked before every commit by pre-commit (`.pre-commit-config.yaml`), with the tools below (in the `dev` package group). Style settings in `.editorconfig` and `ruff.toml`.
 - `pre-commit`: `pre-commit run --all-files` runs the checks below.
 - `gitleaks`: `gitleaks git --pre-commit --staged` finds secrets (`cwe:CWE-200`).
