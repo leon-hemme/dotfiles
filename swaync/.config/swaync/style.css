@@ -57,6 +57,12 @@
   border: 1px solid @red;
 }
 
+/* stacked group */
+.notification-group.collapsed:hover .notification-row:not(:only-child) .notification {
+  background-color: rgba(var(--noti-bg), 1);
+  background-image: linear-gradient(alpha(@white, 0.15), alpha(@white, 0.15));
+}
+
 .close-button {
   color: @fg;
   margin-top: 4px;

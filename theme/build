@@ -7,7 +7,7 @@ Templates in theme/templates/ mirror the repo path they are written to.
 Placeholders: {{name}} -> #rrggbb, {{name.hex}} -> rrggbb, {{name.rgb}} -> r, g, b,
 {{name.qt}} -> #ffrrggbb, {{hover_alpha}}, {{dim_alpha}}, {{palette_name}}.
 palette.toml is a scheme for the color roles in the ux skill; --check also runs its colors check,
-which reports without failing for now.
+which only reports and never fails.
 """
 
 import json
@@ -31,8 +31,6 @@ STARSHIP = REPO / "starship/.config/starship/starship.toml"
 STARSHIP_TABLE = "[palettes.tokyo-lantern]"
 VSCODIUM = REPO / "vscodium/.config/VSCodium/User/settings.json"
 VSCODIUM_THEME = "[Tokyo Night]"
-SCAN_SKIP_DIRS = {".git", ".vscode", "claude", "claude-vm", "docs", "firewall", "packages", "theme"}
-SCAN_SKIP_FILES = {"lazy-lock.json"}
 PLACEHOLDER = re.compile(r"\{\{(\w+)(?:\.(hex|rgb|qt))?\}\}")
 HEX = re.compile(r"(?:#|rgba?\()([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?\b")
 
@@ -118,7 +116,7 @@ def vscodium_text(colors):
         }
     }
     settings["editor.tokenColorCustomizations"] = {VSCODIUM_THEME: {"comments": colors["muted"]}}
-    return json.dumps(settings, indent=4, ensure_ascii=False)
+    return json.dumps(settings, indent=4, ensure_ascii=False) + "\n"
 
 
 def outputs(data, colors):
@@ -161,23 +159,27 @@ def roles_check():
     return [f"roles (not failing): {line}" for line in (run.stdout + run.stderr).splitlines()]
 
 
+def app_configs(generated):
+    """Hand-written files in the app folders, among the files git knows."""
+    done = subprocess.run(
+        ["git", "-C", REPO, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if done.returncode != 0:
+        sys.exit(f"theme/build: can't list the repository's files: {done.stderr.strip()}")
+    for name in sorted(filter(None, done.stdout.split("\0"))):
+        path = REPO / name
+        in_app_folder = "/" in name and not name.startswith(("theme/", "."))
+        if in_app_folder and path.is_file() and path not in generated and path.suffix != ".md":
+            yield path
+
+
 def stray_colors(colors, generated):
     names = {v: k for k, v in reversed(colors.items())}
     problems = []
-    for path in sorted(REPO.rglob("*")):
-        rel = path.relative_to(REPO)
-        if (
-            not path.is_file()
-            or path.is_symlink()
-            or rel.parts[0] in SCAN_SKIP_DIRS
-            or len(rel.parts) == 1
-            or path in generated
-            or path.name in SCAN_SKIP_FILES
-            or path.suffix == ".md"
-            or ".bak-" in path.name
-            or path.name.startswith("LICENSE")
-        ):
-            continue
+    for path in app_configs(generated):
         try:
             text = path.read_text()
         except UnicodeDecodeError:
@@ -185,40 +187,33 @@ def stray_colors(colors, generated):
         for number, line in enumerate(text.splitlines(), 1):
             for m in HEX.finditer(line):
                 name = names.get("#" + m.group(1).lower())
-                fix = f"{{{{{name}}}}}" if name else "a color from theme/palette.toml"
+                fix = "{{" + name + "}}" if name else "a color from theme/palette.toml"
                 problems.append(
-                    f"{rel}:{number}: {m.group(0)} is hand-written; use {fix} in a template"
+                    f"{path.relative_to(REPO)}:{number}: {m.group(0)} is hand-written; "
+                    f"use {fix} in a template"
                 )
     return problems
 
 
-def main(argv):
-    if argv in (["-h"], ["--help"]):
-        print(__doc__.strip())
-        return 0
-    if argv not in ([], ["--check"]):
-        print(__doc__.strip().splitlines()[2], file=sys.stderr)
-        return 2
-    data, colors = load()
-    files = outputs(data, colors)
-    if argv == ["--check"]:
-        problems = contrast_problems(data, colors)
-        stale = [p for p, text in files.items() if not p.exists() or p.read_text() != text]
-        problems += [f"out of date: {p.relative_to(REPO)}" for p in stale]
-        problems += stray_colors(colors, set(files))
-        for note in roles_check():
-            print(note)
-        for problem in problems:
-            print(problem)
-        if problems:
-            count = len(problems)
-            print(
-                f"{count} {'problem' if count == 1 else 'problems'}. "
-                "Run theme/build for out-of-date files; move hand-written colors into theme/templates/."
-            )
-            return 1
-        print(f"{data['name']}: contrast passes, {len(files)} generated files up to date.")
-        return 0
+def check(data, colors, files):
+    problems = contrast_problems(data, colors)
+    stale = [p for p, text in files.items() if not p.exists() or p.read_text() != text]
+    problems += [f"out of date: {p.relative_to(REPO)}" for p in stale]
+    problems += stray_colors(colors, set(files))
+    for line in roles_check() + problems:
+        print(line)
+    if problems:
+        count = len(problems)
+        print(
+            f"{count} {'problem' if count == 1 else 'problems'}. "
+            "Run theme/build for out-of-date files; move hand-written colors into theme/templates/."
+        )
+        return 1
+    print(f"{data['name']}: contrast passes, {len(files)} generated files up to date.")
+    return 0
+
+
+def write(files):
     changed = 0
     for path, text in files.items():
         if path.exists() and path.read_text() == text:
@@ -234,6 +229,18 @@ def main(argv):
     else:
         print("Up to date.")
     return 0
+
+
+def main(argv):
+    if argv in (["-h"], ["--help"]):
+        print(__doc__.strip())
+        return 0
+    if argv not in ([], ["--check"]):
+        print("Usage: theme/build [--check]", file=sys.stderr)
+        return 2
+    data, colors = load()
+    files = outputs(data, colors)
+    return check(data, colors, files) if argv else write(files)
 
 
 if __name__ == "__main__":

@@ -23,7 +23,6 @@ hyprland-guiutils
 hyprpicker
 kcalc
 kio-admin
-kvantum
 libreoffice-still
 localsend-bin
 lsscsi
@@ -48,7 +47,6 @@ reflector
 rpi-imager
 rsync
 smartmontools
-solaar
 songrec
 speech-dispatcher
 tenacity
@@ -87,8 +85,6 @@ vivaldi-ffmpeg-codecs
 wf-recorder
 wlr-randr
 woff2-font-awesome
-wofi
-xdg-desktop-portal-wlr
 yazi
 zathura
 zoxide

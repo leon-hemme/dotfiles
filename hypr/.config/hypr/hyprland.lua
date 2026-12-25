@@ -113,12 +113,6 @@ hl.config({
 })
 
 hl.config({
-    master = {
-        new_status = "master",
-    },
-})
-
-hl.config({
     misc = {
         force_default_wallpaper = 0,
         background_color = "rgba(" .. colors.bg .. "ff)",
@@ -147,156 +141,105 @@ local mainMod = "SUPER"
 local mouseLeft = "mouse:272"
 local mouseRight = "mouse:273"
 
+local function bind(keys, action, description, options)
+    local opts = { description = description }
+    for name, value in pairs(options or {}) do
+        opts[name] = value
+    end
+    hl.bind(keys, action, opts)
+end
+
+local function run(keys, command, description, options)
+    bind(keys, hl.dsp.exec_cmd(command), description, options)
+end
+
 -- General
-hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close window" })
-hl.bind(
-    mainMod .. " + SHIFT + F",
-    hl.dsp.window.float({ action = "toggle" }),
-    { description = "Toggle floating" }
-)
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("nwg-clipman"), { description = "Clipboard history" })
-hl.bind(
-    mainMod .. " + M",
-    hl.dsp.exec_cmd("hyprshutdown -t 'Logging out...'"),
-    { description = "Log out" }
-)
-hl.bind(
+bind(mainMod .. " + Q", hl.dsp.window.close(), "Close window")
+bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }), "Toggle floating")
+run(mainMod .. " + V", "nwg-clipman", "Clipboard history")
+run(mainMod .. " + M", "hyprshutdown -t 'Logging out...'", "Log out")
+run(
     mainMod .. " + CONTROL + M",
-    hl.dsp.exec_cmd("hyprshutdown -t 'Shutting down...' --post-cmd 'shutdown now'"),
-    { description = "Shut down" }
+    "hyprshutdown -t 'Shutting down...' --post-cmd 'shutdown now'",
+    "Shut down"
 )
-hl.bind(
+run(
     mainMod .. " + CONTROL + SHIFT + M",
-    hl.dsp.exec_cmd("hyprshutdown -t 'Rebooting...' --post-cmd 'reboot'"),
-    { description = "Reboot" }
+    "hyprshutdown -t 'Rebooting...' --post-cmd 'reboot'",
+    "Reboot"
 )
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("hyprlauncher"), { description = "Launcher" })
-hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser), { description = "Browser" })
-hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager), { description = "Files" })
-hl.bind(mainMod .. " + CONTROL + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock" })
-hl.bind(
-    "PRINT",
-    hl.dsp.exec_cmd(screenshotRegion),
-    { description = "Screenshot of a region to the clipboard" }
-)
-hl.bind(
-    "SHIFT + PRINT",
-    hl.dsp.exec_cmd(screenshotEdit),
-    { description = "Screenshot of a region to the editor" }
-)
+run(mainMod .. " + R", "hyprlauncher", "Launcher")
+run(mainMod .. " + RETURN", terminal, "Terminal")
+run(mainMod .. " + B", browser, "Browser")
+run(mainMod .. " + F", fileManager, "Files")
+run(mainMod .. " + CONTROL + L", "hyprlock", "Lock")
+run("PRINT", screenshotRegion, "Screenshot of a region to the clipboard")
+run("SHIFT + PRINT", screenshotEdit, "Screenshot of a region to the editor")
 
 -- Moving window focus
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }), { description = "Focus left" })
-hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }), { description = "Focus down" })
-hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }), { description = "Focus up" })
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }), { description = "Focus right" })
+bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }), "Focus left")
+bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }), "Focus down")
+bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }), "Focus up")
+bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }), "Focus right")
 
 -- Switching workspaces + moving windows to workspaces
 for i = 1, 9 do
-    hl.bind(
-        mainMod .. " + " .. i,
-        hl.dsp.focus({ workspace = i }),
-        { description = "Go to workspace" }
-    )
-    hl.bind(
+    bind(mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }), "Go to workspace")
+    bind(
         mainMod .. " + SHIFT + " .. i,
         hl.dsp.window.move({ workspace = i }),
-        { description = "Move window to workspace" }
+        "Move window to workspace"
     )
 end
 
-hl.bind(
-    mainMod .. " + TAB",
-    hl.dsp.focus({ workspace = "previous" }),
-    { description = "Previous workspace" }
-)
-hl.bind(
+bind(mainMod .. " + TAB", hl.dsp.focus({ workspace = "previous" }), "Previous workspace")
+bind(
     mainMod .. " + mouse_down",
     hl.dsp.focus({ workspace = "m+1" }),
-    { description = "Next workspace on this monitor" }
+    "Next workspace on this monitor"
 )
-hl.bind(
+bind(
     mainMod .. " + mouse_up",
     hl.dsp.focus({ workspace = "m-1" }),
-    { description = "Previous workspace on this monitor" }
+    "Previous workspace on this monitor"
 )
 
 -- Special workspace
-hl.bind(
-    mainMod .. " + S",
-    hl.dsp.workspace.toggle_special("magic"),
-    { description = "Show scratchpad" }
-)
-hl.bind(
+bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), "Show scratchpad")
+bind(
     mainMod .. " + SHIFT + S",
     hl.dsp.window.move({ workspace = "special:magic" }),
-    { description = "Move window to scratchpad" }
+    "Move window to scratchpad"
 )
 
 -- Move/resize windows
-hl.bind(
-    mainMod .. " + " .. mouseLeft,
-    hl.dsp.window.drag(),
-    { mouse = true, description = "Move window" }
-)
-hl.bind(
-    mainMod .. " + " .. mouseRight,
-    hl.dsp.window.resize(),
-    { mouse = true, description = "Resize window" }
-)
+bind(mainMod .. " + " .. mouseLeft, hl.dsp.window.drag(), "Move window", { mouse = true })
+bind(mainMod .. " + " .. mouseRight, hl.dsp.window.resize(), "Resize window", { mouse = true })
 
 -- Audio and brightness
-hl.bind(
-    "XF86MonBrightnessUp",
-    hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),
-    { locked = true, repeating = true, description = "Brightness up" }
-)
-hl.bind(
-    "XF86MonBrightnessDown",
-    hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),
-    { locked = true, repeating = true, description = "Brightness down" }
-)
-hl.bind(
+local locked = { locked = true }
+local lockedRepeat = { locked = true, repeating = true }
+
+run("XF86MonBrightnessUp", "brightnessctl -e4 -n2 set 5%+", "Brightness up", lockedRepeat)
+run("XF86MonBrightnessDown", "brightnessctl -e4 -n2 set 5%-", "Brightness down", lockedRepeat)
+run(
     "XF86AudioRaiseVolume",
-    hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
-    { locked = true, repeating = true, description = "Volume up" }
+    "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
+    "Volume up",
+    lockedRepeat
 )
-hl.bind(
+run(
     "XF86AudioLowerVolume",
-    hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-    { locked = true, repeating = true, description = "Volume down" }
+    "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "Volume down",
+    lockedRepeat
 )
-hl.bind(
-    "XF86AudioMute",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-    { locked = true, description = "Mute speakers" }
-)
-hl.bind(
-    "XF86AudioMicMute",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-    { locked = true, description = "Mute microphone" }
-)
-hl.bind(
-    "XF86AudioNext",
-    hl.dsp.exec_cmd("playerctl next"),
-    { locked = true, description = "Next track" }
-)
-hl.bind(
-    "XF86AudioPause",
-    hl.dsp.exec_cmd("playerctl play-pause"),
-    { locked = true, description = "Play / pause" }
-)
-hl.bind(
-    "XF86AudioPlay",
-    hl.dsp.exec_cmd("playerctl play-pause"),
-    { locked = true, description = "Play / pause" }
-)
-hl.bind(
-    "XF86AudioPrev",
-    hl.dsp.exec_cmd("playerctl previous"),
-    { locked = true, description = "Previous track" }
-)
+run("XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "Mute speakers", locked)
+run("XF86AudioMicMute", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", "Mute microphone", locked)
+run("XF86AudioNext", "playerctl next", "Next track", locked)
+run("XF86AudioPause", "playerctl play-pause", "Play / pause", locked)
+run("XF86AudioPlay", "playerctl play-pause", "Play / pause", locked)
+run("XF86AudioPrev", "playerctl previous", "Previous track", locked)
 
 -- WINDOWS AND WORKSPACES
 
@@ -324,13 +267,6 @@ hl.window_rule({
     match = { class = "com.gabm.satty" },
     float = true,
     center = true,
-})
-
-hl.window_rule({
-    name = "move-hyprland-run",
-    match = { class = "hyprland-run" },
-    move = "20 monitor_h-120",
-    float = true,
 })
 
 if host.workspace_monitor then

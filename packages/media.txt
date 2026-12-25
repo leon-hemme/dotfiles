@@ -2,7 +2,6 @@ chromaprint
 feishin
 mediainfo-gui
 mkvtoolnix-gui
-mpd
 mpv
 obs-studio
 picard
