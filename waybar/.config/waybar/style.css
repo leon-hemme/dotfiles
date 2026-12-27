@@ -31,7 +31,7 @@ button {
 }
 
 /* hover: clickable modules only */
-#pulseaudio:hover,
+#volume:hover,
 box:hover>#custom-player-volume,
 #backlight:hover,
 #battery:hover,
@@ -67,7 +67,6 @@ box:hover>#custom-notification {
 #cpu,
 #memory,
 #backlight,
-#pulseaudio,
 #custom-player-volume,
 #custom-gpu {
     padding: 0 6px;
@@ -146,6 +145,14 @@ box:hover>#mpris {
 }
 
 /* audio */
+#pulseaudio {
+    padding: 0 6px 0 0;
+}
+
+#pulseaudio.device {
+    padding: 0 0 0 4px;
+}
+
 #pulseaudio.muted,
 #custom-player-volume.muted {
     color: @yellow;
