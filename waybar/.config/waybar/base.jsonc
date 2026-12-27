@@ -26,7 +26,11 @@
     },
     "group/audio": {
         "orientation": "horizontal",
-        "modules": ["custom/player-volume", "pulseaudio"]
+        "modules": ["custom/player-volume", "group/volume"]
+    },
+    "group/volume": {
+        "orientation": "horizontal",
+        "modules": ["pulseaudio#device", "pulseaudio"]
     },
     "custom/player-volume": {
         "min-length": 8,
@@ -61,16 +65,12 @@
         "show-passive-items": true,
         "spacing": 0
     },
-    "pulseaudio": {
-        "min-length": 8,
+    // two modules: the device icon keeps its place, the value is centered beside it
+    "pulseaudio#device": {
+        "min-length": 3,
         "align": 0.5,
         "scroll-step": 5,
-        "format": "{icon}  {volume} %{format_source}",
-        "format-bluetooth": "{icon}  {volume} %  {format_source}",
-        "format-bluetooth-muted": "  {icon}  {format_source}",
-        "format-muted": "{format_source}",
-        "format-source": "",
-        "format-source-muted": "  <span color='#e0af68'></span>",
+        "format": "{icon}",
         "format-icons": {
             "headphone": "",
             "hands-free": "",
@@ -78,9 +78,24 @@
             "phone": "",
             "portable": "",
             "car": "",
-            "default": ["󰕿", "󰖀", "󰕾"]
+            "default": "󰓃"
         },
-        "tooltip-format": "Volume: {volume} %\nOutput: {desc}\n\n<small>click: mixer · middle-click: switch output · right-click: mute · scroll: volume</small>",
+        "tooltip-format": "Volume: {volume} %\nOutput: {desc}\n\n<small>click: mixer · middle-click: switch output · right-click: mute this output · scroll: volume</small>",
+        "on-click": "pavucontrol",
+        "on-click-middle": "~/.config/waybar/scripts/sink-next.sh",
+        "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+    },
+    "pulseaudio": {
+        "min-length": 5,
+        "align": 0.5,
+        "scroll-step": 5,
+        "format": "{volume} %{format_source}",
+        "format-bluetooth": "{volume} %  {format_source}",
+        "format-bluetooth-muted": "  {format_source}",
+        "format-muted": "{format_source}",
+        "format-source": "",
+        "format-source-muted": "  <span color='#e0af68'></span>",
+        "tooltip-format": "Volume: {volume} %\nOutput: {desc}\n\n<small>click: mixer · middle-click: switch output · right-click: mute this output · scroll: volume</small>",
         "on-click": "pavucontrol",
         "on-click-middle": "~/.config/waybar/scripts/sink-next.sh",
         "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
