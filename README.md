@@ -47,8 +47,6 @@ Each color has one meaning, in every app (names as in the palette):
 | Saving power, charging, success | `green`, icon only |
 | Item markers | `cyan`, icons only |
 
-In waybar, a state is a colored icon on the module's gray box; filled boxes are for focus and alerts.
-
 - Change colors in `theme/palette.toml`, then run `theme/build`. It writes each app's color file
   from its template in `theme/templates/`, which mirrors the repo's paths, and prints what changed.
   Files with a template are generated: edit the template, never the file.

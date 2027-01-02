@@ -32,6 +32,7 @@ button {
 
 /* hover: clickable modules only */
 #volume:hover,
+#pulseaudio.mic:hover,
 box:hover>#custom-player-volume,
 #backlight:hover,
 #battery:hover,
@@ -63,13 +64,14 @@ box:hover>#custom-notification {
     padding: 0 10px;
 }
 
+/* icon first, then the value in a slot of fixed width */
 #battery,
 #cpu,
 #memory,
 #backlight,
 #custom-player-volume,
 #custom-gpu {
-    padding: 0 6px;
+    padding: 0 0 0 12px;
 }
 
 /* workspaces */
@@ -147,11 +149,19 @@ box:hover>#mpris {
 
 /* audio */
 #pulseaudio {
+    min-width: 2.85em;
     padding: 0 6px 0 0;
 }
 
 #pulseaudio.device {
+    min-width: 0;
     padding: 0 0 0 4px;
+}
+
+/* uneven padding: the icon is drawn wider than its space */
+#pulseaudio.mic {
+    min-width: 0;
+    padding: 0 10px 0 2px;
 }
 
 #pulseaudio.muted,
@@ -178,7 +188,11 @@ box:hover>#mpris {
     color: @green;
 }
 
-/* battery */
+/* battery: room for a time left of ten hours or more */
+#battery {
+    min-width: 4.65em;
+}
+
 @keyframes blink {
     to {
         background-color: @fg;
@@ -216,6 +230,7 @@ box:hover>#mpris {
 }
 
 /* separators inside islands */
+#pulseaudio.mic,
 #custom-player-volume,
 #custom-gpu,
 #memory,
@@ -228,6 +243,7 @@ box:hover>#mpris {
     background-position: left center;
 }
 
+#pulseaudio.mic,
 #custom-player-volume,
 #custom-gpu {
     background-position: right center;

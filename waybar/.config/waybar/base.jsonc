@@ -23,7 +23,7 @@
     },
     "group/audio": {
         "orientation": "horizontal",
-        "modules": ["custom/player-volume", "group/volume"]
+        "modules": ["pulseaudio#mic", "custom/player-volume", "group/volume"]
     },
     "group/volume": {
         "orientation": "horizontal",
@@ -31,7 +31,7 @@
     },
     "custom/player-volume": {
         "min-length": 8,
-        "align": 0.5,
+        "align": 0,
         "exec": "~/.config/waybar/scripts/player-volume.py",
         "return-type": "json",
         "format": "{text}",
@@ -41,6 +41,7 @@
         "on-scroll-down": "~/.config/waybar/scripts/player-volume.py down 5",
         "tooltip": true
     },
+    // \u2007 is a space as wide as a digit: it pads numbers to three digits so nothing moves
     "group/system": {
         "orientation": "horizontal",
         "modules": ["custom/gpu", "cpu", "memory"]
@@ -62,12 +63,14 @@
         "show-passive-items": true,
         "spacing": 0
     },
-    // two modules: the device icon keeps its place, the value is centered beside it
+    // two modules: the device icon keeps its place, the value or muted icon is centered beside it
     "pulseaudio#device": {
         "min-length": 3,
         "align": 0.5,
         "scroll-step": 5,
         "format": "{icon}",
+        "format-bluetooth": "{icon}  ",
+        "format-bluetooth-muted": "{icon}  ",
         "format-icons": {
             "headphone": "",
             "hands-free": "",
@@ -86,16 +89,26 @@
         "min-length": 5,
         "align": 0.5,
         "scroll-step": 5,
-        "format": "{volume} %{format_source}",
-        "format-bluetooth": "{volume} %  {format_source}",
-        "format-bluetooth-muted": "  {format_source}",
-        "format-muted": "{format_source}",
-        "format-source": "",
-        "format-source-muted": "  <span color='#e0af68'></span>",
+        "format": "{volume:\u2007>3} %",
+        "format-muted": "",
         "tooltip-format": "Volume: {volume} %\nOutput: {desc}\n\n<small>click: mixer · middle-click: switch output · right-click: mute this output · scroll: volume</small>",
         "on-click": "pavucontrol",
         "on-click-middle": "~/.config/waybar/scripts/sink-next.sh",
         "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+    },
+    // only shown while the microphone is muted; first in the island, so the other icons keep their place
+    "pulseaudio#mic": {
+        "min-length": 3,
+        "align": 0.5,
+        "format": "{format_source}",
+        "format-muted": "{format_source}",
+        "format-source": "",
+        "format-source-muted": "<span color='#e0af68'></span>",
+        "tooltip-format": "Microphone: muted\nInput: {source_desc}\n\n<small>click: mixer · right-click: unmute</small>",
+        "on-click": "pavucontrol",
+        "on-click-right": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
+        "on-scroll-up": "",
+        "on-scroll-down": ""
     },
     "power-profiles-daemon": {
         "format": "{icon}",
@@ -110,28 +123,28 @@
     },
     "custom/gpu": {
         "min-length": 8,
-        "align": 0.5,
+        "align": 0,
         "exec": "~/.config/waybar/scripts/gpu.py",
         "return-type": "json"
     },
     "cpu": {
         "min-length": 8,
-        "align": 0.5,
-        "format": "  {usage} %",
+        "align": 0,
+        "format": "  {usage:\u2007>3} %",
         "tooltip": true,
         "tooltip-format": "CPU: {usage} %\nLoad average: {load1} · {load5} · {load15}\nClock: {avg_frequency} GHz (max {max_frequency} GHz)"
     },
     "memory": {
         "min-length": 8,
-        "align": 0.5,
-        "format": "  {percentage} %",
+        "align": 0,
+        "format": "  {percentage:\u2007>3} %",
         "tooltip": true,
         "tooltip-format": "Memory: {used:0.1f} / {total:0.1f} GiB ({percentage} %)\nAvailable: {avail:0.1f} GiB\nSwap: {swapUsed:0.1f} / {swapTotal:0.1f} GiB"
     },
     "backlight": {
         "min-length": 8,
-        "align": 0.5,
-        "format": "{icon}  {percent} %",
+        "align": 0,
+        "format": "{icon}  {percent:\u2007>3} %",
         "tooltip-format": "Brightness: {percent} %\n\n<small>scroll: brightness</small>",
         "format-icons": [
             "",
@@ -145,30 +158,73 @@
             ""
         ]
     },
+    // full, plugged and not-charging have no time left, so they keep the value on click; the wider charging icon has no space after it
     "battery": {
         "min-length": 8,
-        "align": 0.5,
+        "align": 0,
         "states": {
             "warning": 30,
             "critical": 15
         },
-        "format": "{icon}  {capacity} %",
-        "format-full": "{icon}  {capacity} %",
-        "format-charging": "<span color='#9ece6a'></span>  {capacity} %",
-        "format-plugged": "<span color='#9ece6a'></span>  {capacity} %",
-        "format-warning": "<span color='#e0af68'>{icon}</span>  {capacity} %",
-        "format-alt": "{icon}  {time}",
-        "tooltip-format": "Battery: {capacity} %\n{timeTo}\nPower: {power} W\nHealth: {health} %\n\n<small>click: show time left</small>",
-        "format-icons": [
-            "",
-            "",
-            "",
-            "",
-            ""
-        ]
+        "format": "{icon} {capacity:\u2007>3} %",
+        "format-alt": "{icon} {time}",
+        "format-full": "{icon} {capacity:\u2007>3} %",
+        "format-plugged": "{icon} {capacity:\u2007>3} %",
+        "format-not-charging": "{icon} {capacity:\u2007>3} %",
+        "format-time": "{H}:{m} h",
+        "tooltip-format": "Battery: {capacity} %\n{timeTo}\nPower: {power} W\nHealth: {health} %\n\n<small>click: show time left (charging or on battery)</small>",
+        "format-icons": {
+            "charging": "<span color='#9ece6a'></span>",
+            "plugged": "<span color='#9ece6a'></span> ",
+            "warning": [
+                "<span color='#e0af68'></span> ",
+                "<span color='#e0af68'></span> ",
+                "<span color='#e0af68'></span> ",
+                "<span color='#e0af68'></span> ",
+                "<span color='#e0af68'></span> "
+            ],
+            "default": [
+                " ",
+                " ",
+                " ",
+                " ",
+                " "
+            ]
+        }
     },
     "battery#bat2": {
-        "bat": "BAT2"
+        "bat": "BAT2",
+        "min-length": 8,
+        "align": 0,
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity:\u2007>3} %",
+        "format-alt": "{icon} {time}",
+        "format-full": "{icon} {capacity:\u2007>3} %",
+        "format-plugged": "{icon} {capacity:\u2007>3} %",
+        "format-not-charging": "{icon} {capacity:\u2007>3} %",
+        "format-time": "{H}:{m} h",
+        "tooltip-format": "Battery: {capacity} %\n{timeTo}\nPower: {power} W\nHealth: {health} %\n\n<small>click: show time left (charging or on battery)</small>",
+        "format-icons": {
+            "charging": "<span color='#9ece6a'></span>",
+            "plugged": "<span color='#9ece6a'></span> ",
+            "warning": [
+                "<span color='#e0af68'></span> ",
+                "<span color='#e0af68'></span> ",
+                "<span color='#e0af68'></span> ",
+                "<span color='#e0af68'></span> ",
+                "<span color='#e0af68'></span> "
+            ],
+            "default": [
+                " ",
+                " ",
+                " ",
+                " ",
+                " "
+            ]
+        }
     },
     "clock#date": {
         "format": "{:%a %d.%m.}",

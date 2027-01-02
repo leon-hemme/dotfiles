@@ -1,6 +1,6 @@
 # Standards
 
-Which standards this repo follows (standards skill). The rules in CLAUDE.md ("Look and behavior") win where they are stricter; the IDs below are the standards behind them.
+Which standards this repo follows (standards skill). The rules in [DESIGN.md](DESIGN.md) win where they are stricter; the IDs below are the standards behind them.
 
 ## Applies
 - **Accessibility (configs and themes):** WCAG 2.2 AA via WCAG2ICT, only these: `wcag:1.4.1` (color never alone), `wcag:1.4.3` and `wcag:1.4.11` (contrast, hover included), `wcag:2.4.7` (visible focus), `wcag:2.1.1` (everything by keyboard).
@@ -21,4 +21,4 @@ Which standards this repo follows (standards skill). The rules in CLAUDE.md ("Lo
 
 ## Not applicable
 - The rest of WCAG: no audio, video, forms or text content.
-- The qa process (no `docs/QA.md`): configs can't be tested in a container; see "Checking" in CLAUDE.md.
+- The qa process (no `docs/QA.md`): configs can't be tested in a container; see "Look and behavior" in CLAUDE.md.
