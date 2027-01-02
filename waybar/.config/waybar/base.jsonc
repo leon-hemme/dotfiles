@@ -166,6 +166,10 @@
             "warning": 30,
             "critical": 15
         },
+        // only here, not in bat2: this module combines all batteries
+        "events": {
+            "on-discharging-critical": "~/.config/waybar/scripts/battery-critical.sh"
+        },
         "format": "{icon}  {capacity:\u2007>3} %",
         "format-alt": "{icon}  {time}",
         "format-full": "{icon}  {capacity:\u2007>3} %",
