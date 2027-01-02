@@ -18,7 +18,7 @@
   "timeout": 10,
   "timeout-low": 5,
   "timeout-critical": 0,
-  "notification-window-width": 420,
+  "notification-window-width": 500,
   "notification-2fa-action": false,
   "notification-inline-replies": false,
   "notification-grouping": true,
@@ -37,6 +37,10 @@
     }
   },
   "notification-visibility": {
+    "critical-popups": {
+      "state": "enabled",
+      "urgency": "Critical"
+    },
     "no-popups": {
       "state": "muted",
       "app-name": ".*"
@@ -60,7 +64,7 @@
       "buttons-per-row": 1,
       "actions": [
         {
-          "label": "󰖙  Night light",
+          "label": "󰖔  Night light",
           "type": "toggle",
           "active": false,
           "command": "~/.config/hypr/scripts/nightlight toggle"

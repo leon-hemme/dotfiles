@@ -11,10 +11,6 @@ Exit status: 0 nothing failed, 1 an app failed, 2 wrong usage.
 USAGE
 }
 
-if (($# > 1)); then
-    usage >&2
-    exit 2
-fi
 case ${1:-} in
     "") ;;
     -h | --help)
@@ -22,7 +18,11 @@ case ${1:-} in
         exit 0
         ;;
     *)
-        usage >&2
+        case $1 in
+            -*) echo "config-reload: unknown option: $1" ;;
+            *) echo "config-reload: unexpected argument: $1" ;;
+        esac >&2
+        echo "See: config-reload --help" >&2
         exit 2
         ;;
 esac

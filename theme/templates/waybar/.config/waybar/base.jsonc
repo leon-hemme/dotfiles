@@ -158,7 +158,7 @@
             ""
         ]
     },
-    // full, plugged and not-charging have no time left, so they keep the value on click; the wider charging icon has no space after it
+    // full, plugged and not-charging have no time left, so they keep the value on click; charging and plugged share an icon, the tooltip tells them apart
     "battery": {
         "min-length": 8,
         "align": 0,
@@ -166,29 +166,29 @@
             "warning": 30,
             "critical": 15
         },
-        "format": "{icon} {capacity:\u2007>3} %",
-        "format-alt": "{icon} {time}",
-        "format-full": "{icon} {capacity:\u2007>3} %",
-        "format-plugged": "{icon} {capacity:\u2007>3} %",
-        "format-not-charging": "{icon} {capacity:\u2007>3} %",
+        "format": "{icon}  {capacity:\u2007>3} %",
+        "format-alt": "{icon}  {time}",
+        "format-full": "{icon}  {capacity:\u2007>3} %",
+        "format-plugged": "{icon}  {capacity:\u2007>3} %",
+        "format-not-charging": "{icon}  {capacity:\u2007>3} %",
         "format-time": "{H}:{m} h",
         "tooltip-format": "Battery: {capacity} %\n{timeTo}\nPower: {power} W\nHealth: {health} %\n\n<small>click: show time left (charging or on battery)</small>",
         "format-icons": {
-            "charging": "<span color='{{green}}'></span>",
-            "plugged": "<span color='{{green}}'></span> ",
+            "charging": "<span color='{{green}}'>󰂄</span>",
+            "plugged": "<span color='{{green}}'>󰂄</span>",
             "warning": [
-                "<span color='{{yellow}}'></span> ",
-                "<span color='{{yellow}}'></span> ",
-                "<span color='{{yellow}}'></span> ",
-                "<span color='{{yellow}}'></span> ",
-                "<span color='{{yellow}}'></span> "
+                "<span color='{{yellow}}'>󰁺</span>",
+                "<span color='{{yellow}}'>󰁼</span>",
+                "<span color='{{yellow}}'>󰁾</span>",
+                "<span color='{{yellow}}'>󰂀</span>",
+                "<span color='{{yellow}}'>󰁹</span>"
             ],
             "default": [
-                " ",
-                " ",
-                " ",
-                " ",
-                " "
+                "󰁺",
+                "󰁼",
+                "󰁾",
+                "󰂀",
+                "󰁹"
             ]
         }
     },
@@ -200,29 +200,29 @@
             "warning": 30,
             "critical": 15
         },
-        "format": "{icon} {capacity:\u2007>3} %",
-        "format-alt": "{icon} {time}",
-        "format-full": "{icon} {capacity:\u2007>3} %",
-        "format-plugged": "{icon} {capacity:\u2007>3} %",
-        "format-not-charging": "{icon} {capacity:\u2007>3} %",
+        "format": "{icon}  {capacity:\u2007>3} %",
+        "format-alt": "{icon}  {time}",
+        "format-full": "{icon}  {capacity:\u2007>3} %",
+        "format-plugged": "{icon}  {capacity:\u2007>3} %",
+        "format-not-charging": "{icon}  {capacity:\u2007>3} %",
         "format-time": "{H}:{m} h",
         "tooltip-format": "Battery: {capacity} %\n{timeTo}\nPower: {power} W\nHealth: {health} %\n\n<small>click: show time left (charging or on battery)</small>",
         "format-icons": {
-            "charging": "<span color='{{green}}'></span>",
-            "plugged": "<span color='{{green}}'></span> ",
+            "charging": "<span color='{{green}}'>󰂄</span>",
+            "plugged": "<span color='{{green}}'>󰂄</span>",
             "warning": [
-                "<span color='{{yellow}}'></span> ",
-                "<span color='{{yellow}}'></span> ",
-                "<span color='{{yellow}}'></span> ",
-                "<span color='{{yellow}}'></span> ",
-                "<span color='{{yellow}}'></span> "
+                "<span color='{{yellow}}'>󰁺</span>",
+                "<span color='{{yellow}}'>󰁼</span>",
+                "<span color='{{yellow}}'>󰁾</span>",
+                "<span color='{{yellow}}'>󰂀</span>",
+                "<span color='{{yellow}}'>󰁹</span>"
             ],
             "default": [
-                " ",
-                " ",
-                " ",
-                " ",
-                " "
+                "󰁺",
+                "󰁼",
+                "󰁾",
+                "󰂀",
+                "󰁹"
             ]
         }
     },

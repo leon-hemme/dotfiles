@@ -20,10 +20,10 @@ Arch Linux + Hyprland, Tokyo Lantern (a Tokyo Night variant) everywhere, managed
 | Editor | [neovim](https://github.com/neovim/neovim), [VSCodium](https://github.com/VSCodium/vscodium) |
 | Browser | [LibreWolf](https://codeberg.org/librewolf) |
 | Files | [thunar](https://gitlab.xfce.org/xfce/thunar) |
-| Notifications | [swaync](https://github.com/ErikReider/SwayNotificationCenter) (no pop-ups, bell in waybar) |
+| Notifications | [swaync](https://github.com/ErikReider/SwayNotificationCenter) (pop-ups only for critical ones, bell in waybar, `Super+A`) |
 | Clipboard | [cliphist](https://github.com/sentriz/cliphist) + [nwg-clipman](https://github.com/nwg-piotr/nwg-clipman) |
 | Screenshots | [hyprshot](https://github.com/Gustash/Hyprshot) + [satty](https://github.com/gabm/Satty) |
-| Night light | [hyprsunset](https://github.com/hyprwm/hyprsunset) on a schedule (`hyprsunset.conf`), switch in the swaync panel |
+| Night light | [hyprsunset](https://github.com/hyprwm/hyprsunset) on a schedule (`hyprsunset.conf`), toggled with `Super+N` or in the swaync panel |
 | Lock / idle | [hyprlock](https://github.com/hyprwm/hyprlock) + [hypridle](https://github.com/hyprwm/hypridle) |
 | Login | [SDDM](https://github.com/sddm/sddm) |
 | Wallpaper | [hyprpaper](https://github.com/hyprwm/hyprpaper) + wallctl ([rofi](https://github.com/davatorium/rofi) picker) |

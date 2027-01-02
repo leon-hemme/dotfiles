@@ -14,6 +14,7 @@ Rectangle {
         id: c
         readonly property string font: "Noto Sans"
         readonly property string iconFont: "Symbols Nerd Font"
+        readonly property color surfaceHover: Qt.tint(surface, Qt.rgba(white.r, white.g, white.b, 0.15))
     }
 
     property bool busy: false
@@ -82,7 +83,7 @@ Rectangle {
         font { family: c.font; pixelSize: 16 }
         background: Rectangle {
             radius: 3
-            color: c.surface
+            color: combo.hovered ? c.surfaceHover : c.surface
             border.width: combo.visualFocus || combo.popup.visible ? 2 : 1
             border.color: combo.visualFocus || combo.popup.visible ? c.magenta : c.bg_hl
         }
@@ -162,7 +163,7 @@ Rectangle {
         }
         background: Rectangle {
             radius: 3
-            color: tb.hovered ? Qt.tint(c.surface, Qt.rgba(c.white.r, c.white.g, c.white.b, 0.15)) : c.surface
+            color: tb.hovered ? c.surfaceHover : c.surface
             border.width: tb.visualFocus ? 2 : 1
             border.color: tb.visualFocus ? c.magenta : c.bg_hl
         }
@@ -221,7 +222,7 @@ Rectangle {
                     radius: 3
                     color: c.surface
                     border.width: password.activeFocus ? 2 : 1
-                    border.color: message.text !== "" ? c.red : (password.activeFocus ? c.magenta : c.bg_hl)
+                    border.color: message.text !== "" ? c.red : keyboard.capsLock ? c.yellow : password.activeFocus ? c.magenta : c.bg_hl
                 }
                 onAccepted: root.login()
                 Keys.onEscapePressed: text = ""
@@ -244,6 +245,25 @@ Rectangle {
                 font { family: c.font; pixelSize: 14 }
                 Layout.alignment: Qt.AlignHCenter
             }
+        }
+    }
+
+    // ---------- Caps Lock, below the card as on hyprlock ----------
+    Row {
+        anchors { horizontalCenter: parent.horizontalCenter; top: card.bottom; topMargin: 14 }
+        spacing: 8
+        visible: keyboard.capsLock
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "󰘲"
+            color: c.yellow
+            font { family: c.iconFont; pixelSize: 16 }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Caps Lock is on"
+            color: c.fg
+            font { family: c.font; pixelSize: 16 }
         }
     }
 

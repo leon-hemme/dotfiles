@@ -84,11 +84,11 @@ symbol = ' '
 tag_symbol = '  '
 
 [git_status]
-ahead = '>'
-behind = '<'
-diverged = '<>'
+ahead = '↑'
+behind = '↓'
+diverged = '↕'
 renamed = 'r'
-deleted = 'x'
+deleted = '-'
 style = 'bold blue'
 
 [git_state]
@@ -102,111 +102,303 @@ bisect = 'bisect'
 am = 'am'
 am_or_rebase = 'am/rebase'
 
-### Symbols for various languages/frameworks/runtimes etc. ###
-[aws]
-symbol = '  '
-
-[buf]
-symbol = ' '
-
-[c]
-symbol = ' '
-
-[conda]
-symbol = ' '
-
-[crystal]
-symbol = ' '
-
-[dart]
-symbol = ' '
-
-[docker_context]
-symbol = ' '
-
-[elixir]
-symbol = ' '
-
-[elm]
-symbol = ' '
-
-[fennel]
-symbol = ' '
-
+### Other version control: branch icon ###
 [fossil_branch]
 symbol = ' '
-
-[golang]
-symbol = ' '
-
-[guix_shell]
-symbol = ' '
-
-[haskell]
-symbol = ' '
-
-[haxe]
-symbol = ' '
 
 [hg_branch]
 symbol = ' '
 
-[java]
-symbol = ' '
-
-[julia]
-symbol = ' '
-
-[kotlin]
-symbol = ' '
-
-[lua]
-symbol = ' '
-
-[meson]
-symbol = '󰔷 '
-
-[nim]
-symbol = '󰆥 '
-
-[nix_shell]
-symbol = ' '
-
-[nodejs]
-symbol = ' '
-
-[ocaml]
-symbol = ' '
-
-[package]
-symbol = '󰏗 '
-
-[perl]
-symbol = ' '
-
-[php]
-symbol = ' '
+[jj_bookmark]
+symbol = ' '
 
 [pijul_channel]
 symbol = ' '
 
+### Languages, tools and environments: own icon, one neutral style ###
+[aws]
+symbol = '  '
+style = 'fg_dim'
+
+[azure]
+symbol = ' '
+style = 'fg_dim'
+
+[buf]
+symbol = ' '
+style = 'fg_dim'
+
+[bun]
+symbol = ' '
+style = 'fg_dim'
+
+[c]
+symbol = ' '
+style = 'fg_dim'
+
+[cmake]
+symbol = ' '
+style = 'fg_dim'
+
+[cobol]
+symbol = ' '
+style = 'fg_dim'
+
+[conda]
+symbol = ' '
+style = 'fg_dim'
+
+[container]
+symbol = ' '
+style = 'fg_dim'
+
+[cpp]
+symbol = ' '
+style = 'fg_dim'
+
+[crystal]
+symbol = ' '
+style = 'fg_dim'
+
+[daml]
+style = 'fg_dim'
+
+[dart]
+symbol = ' '
+style = 'fg_dim'
+
+[deno]
+symbol = ' '
+style = 'fg_dim'
+
+[direnv]
+symbol = ' '
+style = 'fg_dim'
+
+[docker_context]
+symbol = ' '
+style = 'fg_dim'
+
+[dotnet]
+symbol = ' '
+style = 'fg_dim'
+
+[elixir]
+symbol = ' '
+style = 'fg_dim'
+
+[elm]
+symbol = ' '
+style = 'fg_dim'
+
+[erlang]
+symbol = ' '
+style = 'fg_dim'
+
+[fennel]
+symbol = ' '
+style = 'fg_dim'
+
+[fortran]
+symbol = ' '
+style = 'fg_dim'
+
+[gcloud]
+symbol = '󱇶 '
+style = 'fg_dim'
+
+[gleam]
+symbol = ' '
+style = 'fg_dim'
+
+[golang]
+symbol = ' '
+style = 'fg_dim'
+
+[gradle]
+symbol = ' '
+style = 'fg_dim'
+
+[guix_shell]
+symbol = ' '
+style = 'fg_dim'
+
+[haskell]
+symbol = ' '
+style = 'fg_dim'
+
+[haxe]
+symbol = ' '
+style = 'fg_dim'
+
+[helm]
+symbol = ' '
+style = 'fg_dim'
+
+[java]
+symbol = ' '
+style = 'fg_dim'
+
+[julia]
+symbol = ' '
+style = 'fg_dim'
+
+[kotlin]
+symbol = ' '
+style = 'fg_dim'
+
+[kubernetes]
+symbol = '󱃾 '
+style = 'fg_dim'
+
+[lua]
+symbol = ' '
+style = 'fg_dim'
+
+[maven]
+symbol = ' '
+style = 'fg_dim'
+
+[meson]
+symbol = '󰔷 '
+style = 'fg_dim'
+
+[mojo]
+symbol = '󰈸 '
+style = 'fg_dim'
+
+[nats]
+symbol = ' '
+style = 'fg_dim'
+
+[netns]
+symbol = '󰛳 '
+style = 'fg_dim'
+
+[nim]
+symbol = '󰆥 '
+style = 'fg_dim'
+
+[nix_shell]
+symbol = ' '
+style = 'fg_dim'
+
+[nodejs]
+symbol = ' '
+style = 'fg_dim'
+
+[ocaml]
+symbol = ' '
+style = 'fg_dim'
+
+[odin]
+symbol = '󰟢 '
+style = 'fg_dim'
+
+[opa]
+symbol = ' '
+style = 'fg_dim'
+
+[openstack]
+symbol = ' '
+style = 'fg_dim'
+
+[package]
+symbol = '󰏗 '
+style = 'fg_dim'
+
+[perl]
+symbol = ' '
+style = 'fg_dim'
+
+[php]
+symbol = ' '
+style = 'fg_dim'
+
+[pixi]
+symbol = '󰏗 '
+style = 'fg_dim'
+
+[pulumi]
+symbol = ' '
+style = 'fg_dim'
+
+[purescript]
+symbol = ' '
+style = 'fg_dim'
+
 [python]
 symbol = ' '
+style = 'fg_dim'
+
+[quarto]
+symbol = '󰈙 '
+style = 'fg_dim'
+
+[raku]
+symbol = '󱖊 '
+style = 'fg_dim'
+
+[red]
+symbol = '󱍼 '
+style = 'fg_dim'
 
 [rlang]
 symbol = '󰟔 '
+style = 'fg_dim'
 
 [ruby]
 symbol = ' '
+style = 'fg_dim'
 
 [rust]
 symbol = ' '
+style = 'fg_dim'
 
 [scala]
 symbol = ' '
+style = 'fg_dim'
+
+[scaleway]
+symbol = ' '
+style = 'fg_dim'
+
+[singularity]
+symbol = ' '
+style = 'fg_dim'
+
+[solidity]
+symbol = ' '
+style = 'fg_dim'
+
+[spack]
+symbol = ' '
+style = 'fg_dim'
 
 [swift]
 symbol = ' '
+style = 'fg_dim'
+
+[terraform]
+symbol = ' '
+style = 'fg_dim'
+
+[typst]
+symbol = ' '
+style = 'fg_dim'
+
+[vagrant]
+symbol = ' '
+style = 'fg_dim'
+
+[vlang]
+symbol = ' '
+style = 'fg_dim'
+
+[xmake]
+symbol = ' '
+style = 'fg_dim'
 
 [zig]
 symbol = ' '
+style = 'fg_dim'

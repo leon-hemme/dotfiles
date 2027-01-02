@@ -9,7 +9,7 @@ Night light on a schedule (hyprsunset.conf), with a manual override that lasts
 until the schedule next turns it on.
 
 Commands:
-  toggle         switch on or off; the swaync button runs this
+  toggle         switch on or off; Super+N and the swaync button run this
   start          follow the schedule again (run at login)
   tick           re-check the schedule (run by the timer)
   status         print "true" when the night light is on, else "false"
@@ -24,7 +24,12 @@ case ${1:-} in
         exit 0
         ;;
     *)
-        usage >&2
+        case ${1:-} in
+            "") echo "nightlight: no command given" ;;
+            -*) echo "nightlight: unknown option: $1" ;;
+            *) echo "nightlight: unknown command: $1" ;;
+        esac >&2
+        echo "See: nightlight --help" >&2
         exit 2
         ;;
 esac
@@ -129,9 +134,9 @@ apply() {
 }
 
 write_swaync() {
-    local icon active label
-    if is_on; then icon=󰖔 active=true; else icon=󰖙 active=false; fi
-    label="$icon  Night light
+    local active label
+    if is_on; then active=true; else active=false; fi
+    label="󰖔  Night light
 $(hint)"
     mkdir -p "$(dirname "$swaync_config")"
     jq --arg label "$label" --argjson active "$active" '

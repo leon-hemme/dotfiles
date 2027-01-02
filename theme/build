@@ -236,7 +236,9 @@ def main(argv):
         print(__doc__.strip())
         return 0
     if argv not in ([], ["--check"]):
-        print("Usage: theme/build [--check]", file=sys.stderr)
+        wrong = argv[1] if argv[0] == "--check" else argv[0]
+        kind = "unknown option" if wrong.startswith("-") else "unexpected argument"
+        print(f"theme/build: {kind}: {wrong}\nSee: theme/build --help", file=sys.stderr)
         return 2
     data, colors = load()
     files = outputs(data, colors)

@@ -136,27 +136,43 @@ def current_instance():
     return out.split()[0] if out and out.split() else ""
 
 
+def usage_error(problem):
+    print(f"player-volume.py: {problem}\nSee: player-volume.py --help", file=sys.stderr)
+    return 2
+
+
 def command(args):
+    name, *rest = args
+    if name in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0
+    if name not in ("up", "down", "mute"):
+        kind = "option" if name.startswith("-") else "command"
+        return usage_error(f"unknown {kind}: {name}")
+    wanted = 0 if name == "mute" else 1
+    if len(rest) < wanted:
+        return usage_error(f"{name} needs a number, e.g. {name} 5")
+    if len(rest) > wanted:
+        return usage_error(f"unexpected argument: {rest[wanted]}")
+    if wanted and not re.fullmatch(r"[0-9]{1,3}", rest[0]):
+        return usage_error(f"not a number from 0 to 999: {rest[0]}")
     instance = current_instance()
     if not instance:
         return 0
     found = streams(instance)
     if not found:
         return 0
-    if args[0] == "mute":
+    if name == "mute":
         _, muted = volume_of(found[0])
         for s in found:
             run("pactl", "set-sink-input-mute", str(s["index"]), "0" if muted else "1")
         return 0
-    try:
-        step = int(args[1])
-    except (IndexError, ValueError):
-        return 2
+    step = int(rest[0])
     for s in found:
         volume, _ = volume_of(s)
         if volume is None:
             continue
-        pct = round(volume * 100) + (step if args[0] == "up" else -step)
+        pct = round(volume * 100) + (step if name == "up" else -step)
         pct = max(0, min(100, pct))
         run("pactl", "set-sink-input-volume", str(s["index"]), f"{pct}%")
     return 0
@@ -265,8 +281,5 @@ def main():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        if sys.argv[1] not in ("up", "down", "mute"):
-            print(__doc__.strip(), file=sys.stderr)
-            sys.exit(2)
         sys.exit(command(sys.argv[1:]))
     main()
