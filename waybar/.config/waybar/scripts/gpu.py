@@ -23,7 +23,8 @@ def emit(name, load, used=None, total=None, temp=None):
         lines.append(f"Video memory: {used} / {total} MiB")
     if temp is not None:
         lines.append(f"Temperature: {temp} °C")
-    print(json.dumps({"text": f"{ICON}  {load} %", "tooltip": "\n".join(lines)}), flush=True)
+    text = f"{ICON}  {load:\u2007>3} %"  # figure spaces: the value keeps its width
+    print(json.dumps({"text": text, "tooltip": "\n".join(lines)}), flush=True)
 
 
 def hide():

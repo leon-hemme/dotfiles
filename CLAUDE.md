@@ -21,16 +21,4 @@ The global agent setup (instructions, skills, Claude settings) is a separate rep
 Apply changes: `config-reload`, or one app's command from [README.md](README.md#apply-changes), section "Apply changes" (the user runs them; the sandbox can't reach the session).
 
 ## Look and behavior
-Consistent everywhere by default. Any exception needs a reason.
-
-- **Colors:** one meaning each, in every app: the table in [README.md](README.md#theme), section "Theme". Read it before any color change. Values in `theme/palette.toml`.
-- **States vs alerts:** states are shown with a colored icon on the gray box. Filled boxes are for focus and alerts. Exception: toggle buttons in the swaync panel fill with the focus color (dark text) when on, as on phones, since their label can't color only the icon.
-- **Hover:** only on things that react to click or scroll.
-  - A light overlay (`box-shadow: inset 0 0 0 100px alpha(@white, 0.15)`) on top of the existing color, never a replacement color. It covers only 100 px from each edge; wider elements use `background-image: linear-gradient(alpha(@white, 0.15), alpha(@white, 0.15))`.
-  - Hover areas reach the box edges with even padding; buttons and icons sit aligned, not shifted.
-  - A pointer cursor where the toolkit allows it.
-- **Spacing:** two spaces between icon and value. Numbers have a fixed width (`tnum` plus `min-length`, centered). 5 px gap around the bar.
-- **Corners:** 3 px on small elements, 6 px on panels.
-- **Tooltips:** data lines read "Label: value". Hints go small on the last line: `click: … · middle-click: … · right-click: … · scroll: …`.
-- **Checking:** screenshots where possible; say what a tool can't do (GTK4 CSS has no cursor property).
-- **Readability:** text at least 4.5:1 against its actual background, the hover background included, and icons at least 3:1. Tell parts apart by icon and weight, not by faint gray.
+Read [docs/DESIGN.md](docs/DESIGN.md) before changing anything that is displayed. Check changes with screenshots where possible, and say what couldn't be checked.

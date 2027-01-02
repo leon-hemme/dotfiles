@@ -22,7 +22,10 @@ import threading
 from follow import WITH_PARENT, follow
 
 ICON = "\U000f075a"  # nf-md-music_note
-ICON_MUTED = "\U000f075b"  # nf-md-music_note_off
+ICON_MUTED = "\uf6a9"  # nf-fa-volume_xmark, as in the volume module
+# Centers the muted icon as in the volume module. The font is set because a space
+# between two icons otherwise takes the wider one of the icon font.
+MUTED_PAD = "<span font_family='Noto Sans'> </span>"
 
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR")
 VALID_INSTANCE = re.compile(r"[A-Za-z0-9_.-]+")
@@ -201,7 +204,7 @@ def emit(player, volume, muted, playing):
         if not playing:
             status += " (no audio playing)"
         out = {
-            "text": ICON_MUTED if muted else f"{ICON}  {pct} %",
+            "text": f"{ICON}  {MUTED_PAD + ICON_MUTED if muted else f'{pct:\u2007>3} %'}",
             "class": ["player", "muted"] if muted else "player",
             "tooltip": f"Player volume: {status}\nPlayer: {player}\n\n{hints}",
         }
