@@ -32,7 +32,11 @@ for arg; do
             exit 0
             ;;
         --check) check_only=true ;;
-        -*) fail "unknown option: $arg" "see: packages/install.sh --help" ;;
+        -*)
+            echo "install.sh: unknown option: $arg" >&2
+            echo "See: packages/install.sh --help" >&2
+            exit 2
+            ;;
         *) groups+=("$arg") ;;
     esac
 done

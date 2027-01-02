@@ -55,6 +55,22 @@
 /* critical */
 .notification-row .notification-background .notification.critical {
   border: 1px solid @red;
+  border-left-width: 4px;
+}
+
+/* pop-up: read in passing, so larger than in the panel */
+.floating-notifications {
+  --font-size-summary: 18px;
+  --font-size-body: 16px;
+  padding-top: 6px;
+}
+
+.floating-notifications .notification-row .notification-background .notification .notification-default-action {
+  padding: 12px 16px;
+}
+
+.floating-notifications .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  margin-top: 4px;
 }
 
 /* stacked group */

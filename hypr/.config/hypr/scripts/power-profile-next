@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: power-profile-next
+
+Switch to the next power profile this machine has, in the order power-saver,
+balanced, performance, then from the start. The bar's icon shows the new one.
+EOF
+}
+
+case ${1:-} in
+    "") ;;
+    -h | --help)
+        usage
+        exit 0
+        ;;
+    *)
+        case $1 in
+            -*) echo "power-profile-next: unknown option: $1" ;;
+            *) echo "power-profile-next: unexpected argument: $1" ;;
+        esac >&2
+        echo "See: power-profile-next --help" >&2
+        exit 2
+        ;;
+esac
+
+fail() {
+    echo "power-profile-next: can't $1" >&2
+    echo "Check the service: systemctl status power-profiles-daemon" >&2
+    exit 1
+}
+
+current=$(powerprofilesctl get) || fail "read the power profile"
+list=$(powerprofilesctl list) || fail "list the power profiles"
+
+available=()
+for profile in power-saver balanced performance; do
+    if grep -qE "^[* ] $profile:" <<<"$list"; then available+=("$profile"); fi
+done
+((${#available[@]} > 0)) || fail "find a power profile"
+
+next=${available[0]}
+for i in "${!available[@]}"; do
+    if [[ ${available[i]} == "$current" ]]; then
+        next=${available[(i + 1) % ${#available[@]}]}
+    fi
+done
+powerprofilesctl set "$next" || fail "switch to $next"

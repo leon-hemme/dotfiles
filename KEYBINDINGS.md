@@ -17,6 +17,9 @@ change the binds, then run `~/.config/hypr/scripts/keybindings --write KEYBINDIN
 | `Super+B` | Browser |
 | `Super+F` | Files |
 | `Super+Ctrl+L` | Lock |
+| `Super+A` | Notifications |
+| `Super+N` | Toggle night light |
+| `Super+P` | Next power profile |
 | `Print` | Screenshot of a region to the clipboard |
 | `Shift+Print` | Screenshot of a region to the editor |
 | `Super+H` | Focus left |
